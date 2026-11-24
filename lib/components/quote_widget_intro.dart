@@ -10,6 +10,7 @@ import '../riverpods/scene_providers.dart';
 import '../riverpods/today_quote_of_the_day_provider.dart';
 import '../service_locator/init_service_locators.dart';
 import '../services/drift_quote_service.dart';
+import '../services/first_run.dart';
 import '../services/home_widget_store.dart';
 import '../services/quote_widget_service.dart';
 import '../services/saved_widget_service.dart';
@@ -47,9 +48,11 @@ class QuoteWidgetIntro {
   }
 
   /// Not yet shown, onboarding finished (the same three gates as the router),
-  /// and not the first open.
+  /// and not the first open. Content-first installs get Today's widget card
+  /// instead (see FirstRunCards).
   static bool shouldShow(SharedPreferences prefs) =>
       platformSupported &&
+      !FirstRun.isContentFirstIn(prefs) &&
       !(prefs.getBool(kQuoteWidgetIntroShownKey) ?? false) &&
       (prefs.getBool('onboardingShown') ?? false) &&
       (prefs.getBool(kHasSelectedInterestsKey) ?? false) &&

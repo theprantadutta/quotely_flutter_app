@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../constants/shared_preference_keys.dart';
 import '../screens/appearance_screen.dart';
 import '../screens/author_detail_screen.dart';
 import '../screens/debug_components_screen.dart';
@@ -23,6 +22,8 @@ import '../screens/tab_screens/scenes_screen.dart';
 import '../screens/title_detail_screen.dart';
 import '../screens/widget_onboarding_screen.dart';
 import '../screens/you_screen.dart';
+import '../services/first_run.dart';
+import '../services/first_run_cards.dart';
 import '../services/starter_path.dart';
 import 'bottom-navigation/bottom_navigation_layout.dart';
 import 'routes.dart';
@@ -92,12 +93,16 @@ class AppNavigation {
       _pushed(
         ScreenNames.notificationsOnboarding,
         Routes.notificationsOnboarding,
-        (s) => NotificationsOnboardingScreen(key: s.pageKey),
+        (s) => NotificationsOnboardingScreen(
+          key: s.pageKey,
+          standalone: s.extra == true,
+        ),
       ),
       _pushed(
         ScreenNames.widgetOnboarding,
         Routes.widgetOnboarding,
-        (s) => WidgetOnboardingScreen(key: s.pageKey),
+        (s) =>
+            WidgetOnboardingScreen(key: s.pageKey, standalone: s.extra == true),
       ),
 
       StatefulShellRoute.indexedStack(
@@ -105,17 +110,11 @@ class AppNavigation {
           // Listening before any tab logs its screen view.
           await StarterPath.instance.start();
           final preferences = await SharedPreferences.getInstance();
-          if (!(preferences.getBool('onboardingShown') ?? false)) {
-            await preferences.setBool('onboardingShown', true);
-            return Routes.onboarding;
-          }
-          if (!(preferences.getBool(kHasSelectedInterestsKey) ?? false)) {
-            return Routes.interests;
-          }
-          if (!(preferences.getBool(kHasSeenNotificationPrompt) ?? false)) {
-            return Routes.notificationsOnboarding;
-          }
-          return null;
+          // New installs go straight to Today (content first); installs
+          // that met the onboarding pages keep them. See FirstRun.
+          final target = await FirstRun.redirect(preferences);
+          await FirstRunCards.instance.start();
+          return target;
         },
         builder: (context, state, navigationShell) => TabScreenViewTracker(
           index: navigationShell.currentIndex,

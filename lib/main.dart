@@ -23,6 +23,7 @@ import 'firebase_options.dart';
 import 'navigation/app_navigation.dart';
 import 'notifications/push_notification.dart';
 import 'service_locator/init_service_locators.dart';
+import 'services/first_run.dart';
 import 'services/notification_service.dart';
 import 'services/report_outbox.dart';
 import 'theme/app_theme.dart';
@@ -30,6 +31,7 @@ import 'theme/app_theme.dart';
 Talker? talker;
 
 void main() async {
+  AppLaunch.mark();
   talker = TalkerFlutter.init(
     settings: TalkerSettings(
       // Only log in debug builds — keep release builds quiet and a touch faster.

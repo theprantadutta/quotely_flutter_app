@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/shared_preference_keys.dart';
+import 'app_analytics.dart';
 
 /// Per-day counts of what was read. A day counts toward the streak when at
 /// least one item was viewed.
@@ -85,6 +86,9 @@ class ActivityService {
   void markViewed(String kind, String id) {
     final key = '$kind:$id';
     if (!_seen.add(key)) return;
+    // Heard on the device only (not sent to analytics): first-run setup
+    // cards and the day-0 counts react to what was read.
+    AppEvents.emit('item_viewed', {'kind': kind});
     _load().then((_) {
       final today = _day.format(DateTime.now());
       final d = _log[today] ?? const DayActivity();

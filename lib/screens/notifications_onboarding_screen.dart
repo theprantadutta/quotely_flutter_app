@@ -21,7 +21,11 @@ import 'widget_onboarding_screen.dart';
 class NotificationsOnboardingScreen extends StatefulWidget {
   static const kRouteName = Routes.notificationsOnboarding;
 
-  const NotificationsOnboardingScreen({super.key});
+  /// Opened from Today's notifications card rather than as an onboarding
+  /// step: no step count, and it pops back to Today when done.
+  final bool standalone;
+
+  const NotificationsOnboardingScreen({super.key, this.standalone = false});
 
   @override
   State<NotificationsOnboardingScreen> createState() =>
@@ -86,6 +90,10 @@ class _NotificationsOnboardingScreenState
     unawaited(_syncTopics(selection, anySelected));
 
     if (!mounted) return;
+    if (widget.standalone) {
+      context.pop();
+      return;
+    }
     context.go(
       WidgetOnboardingScreen.shouldShow(prefs)
           ? Routes.widgetOnboarding
@@ -129,13 +137,14 @@ class _NotificationsOnboardingScreenState
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
                     children: [
-                      Text(
-                        'Step 3 of ${onboardingStepCount()}',
-                        style: context.qt.label.copyWith(
-                          color: t.accInk,
-                          fontWeight: FontWeight.w600,
+                      if (!widget.standalone)
+                        Text(
+                          'Step 3 of ${onboardingStepCount()}',
+                          style: context.qt.label.copyWith(
+                            color: t.accInk,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
                       const SizedBox(height: 6),
                       Semantics(
                         header: true,
