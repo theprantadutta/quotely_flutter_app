@@ -123,7 +123,7 @@ class _SettingsNotificationState extends State<SettingsNotificationScreen> {
     await NotificationService().syncDailyQuote();
   }
 
-  /// "Every morning at 8 AM, your time", or the end of quiet hours when
+  /// "Every day at 8 AM, your time", or the end of quiet hours when
   /// they swallow the chosen time.
   String _dailyDescription(BuildContext context) {
     final effective = DailyQuoteTime.effectiveMinutes(
@@ -134,7 +134,7 @@ class _SettingsNotificationState extends State<SettingsNotificationScreen> {
     );
     final at = formatMinutes(context, effective);
     return effective == _dailyMinutes
-        ? 'Every morning at $at, your time \u00b7 Change'
+        ? 'Every day at $at, your time \u00b7 Change'
         : 'At $at, when quiet hours end \u00b7 Change';
   }
 

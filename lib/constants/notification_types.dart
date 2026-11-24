@@ -60,8 +60,8 @@ const List<NotificationType> kNotificationTypes = [
   ),
   NotificationType(
     title: 'Daily inspiration',
-    schedule: '2× a day',
-    primerDescription: 'Twice a day, random times',
+    schedule: 'Mon, Wed & Fri',
+    primerDescription: 'Three mornings a week',
     prefKey: kNotificationDailyInspiration,
     topic: kNotificationDailyInspirationTopic,
     group: NotificationGroup.quote,
@@ -117,8 +117,8 @@ const List<NotificationType> kNotificationTypes = [
   ),
   NotificationType(
     title: 'Daily brain food',
-    schedule: '6:00 PM',
-    primerDescription: 'An evening fact to chew on',
+    schedule: 'Tue & Thu',
+    primerDescription: 'A fact to chew on, twice a week',
     prefKey: kNotificationDailyBrainFood,
     topic: kNotificationDailyBrainFoodTopic,
     group: NotificationGroup.fact,
