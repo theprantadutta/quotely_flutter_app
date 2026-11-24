@@ -12,25 +12,120 @@ import 'install_cohort.dart';
 
 typedef TopicAction = Future<void> Function(String topic);
 
+/// Turns the on-device daily quote on (schedules the coming days) or off
+/// (cancels them). Returns whether it is now scheduled on the device.
+typedef DailyQuoteSync = Future<bool> Function(bool on);
+
 class NotificationService {
-  /// [subscribe] and [unsubscribe] replace the FCM calls (tests).
-  NotificationService({TopicAction? subscribe, TopicAction? unsubscribe})
-    : _subscribe = subscribe,
-      _unsubscribe = unsubscribe;
+  /// [subscribe] and [unsubscribe] replace the FCM calls, [dailyQuote] the
+  /// on-device schedule (tests). Without [dailyQuote], [defaultDailyQuote].
+  NotificationService({
+    TopicAction? subscribe,
+    TopicAction? unsubscribe,
+    DailyQuoteSync? dailyQuote,
+  }) : _subscribe = subscribe,
+       _unsubscribe = unsubscribe,
+       _dailyQuote = dailyQuote;
 
   final TopicAction? _subscribe;
   final TopicAction? _unsubscribe;
+  final DailyQuoteSync? _dailyQuote;
 
-  Future<void> subscribeToTopic(String topic) async {
+  /// The on-device daily quote, set by PushNotifications at startup. Unset
+  /// (tests, a platform without scheduled notifications), Quote of the day
+  /// stays an FCM topic, as before.
+  static DailyQuoteSync? defaultDailyQuote;
+
+  Future<void> _fcmSubscribe(String topic) async {
     final subscribe = _subscribe;
     if (subscribe != null) return subscribe(topic);
     await FirebaseMessaging.instance.subscribeToTopic(topic);
   }
 
-  Future<void> unsubscribeFromTopic(String topic) async {
+  Future<void> _fcmUnsubscribe(String topic) async {
     final unsubscribe = _unsubscribe;
     if (unsubscribe != null) return unsubscribe(topic);
     await FirebaseMessaging.instance.unsubscribeFromTopic(topic);
+  }
+
+  /// Joins [topic]. Quote of the day is the exception: it is scheduled on
+  /// the device, at the user's local morning, and the app leaves the FCM
+  /// topic so nobody gets it twice. Only when that can't be done (no quote
+  /// to schedule, an unsupported platform) does it join the topic instead.
+  /// Every caller (onboarding, Settings, the trim sheet, the launch
+  /// re-sync) goes through here, so the rule holds everywhere.
+  Future<void> subscribeToTopic(String topic) async {
+    if (topic == kNotificationQuoteOfTheDayTopic && await _syncLocal(true)) {
+      await _fcmUnsubscribe(topic);
+      return;
+    }
+    await _fcmSubscribe(topic);
+  }
+
+  /// Leaves [topic]; for Quote of the day, also cancels the device schedule.
+  Future<void> unsubscribeFromTopic(String topic) async {
+    if (topic == kNotificationQuoteOfTheDayTopic) await _syncLocal(false);
+    await _fcmUnsubscribe(topic);
+  }
+
+  Future<bool> _syncLocal(bool on) async {
+    final sync = _dailyQuote ?? defaultDailyQuote;
+    if (sync == null) return false;
+    try {
+      return await sync(on);
+    } catch (e) {
+      debugPrint('Daily quote schedule failed: $e');
+      return false;
+    }
+  }
+
+  /// Re-applies Quote of the day from its preferences (time changed, the
+  /// app came back after a while): schedules the coming days, or cancels.
+  Future<void> syncDailyQuote() async {
+    final prefs = await SharedPreferences.getInstance();
+    try {
+      followPushesOn(prefs, kNotificationQuoteOfTheDay)
+          ? await subscribeToTopic(kNotificationQuoteOfTheDayTopic)
+          : await unsubscribeFromTopic(kNotificationQuoteOfTheDayTopic);
+    } catch (e) {
+      debugPrint('Could not sync Quote of the day: $e');
+    }
+  }
+
+  /// Stores [values] (pref key → on) and (un)subscribes each kind to match.
+  /// Prefs first, so they apply offline; FCM queues topic changes made
+  /// offline, and if one fails the kind still shows its new state in
+  /// Settings and can be toggled again there. A kind only subscribes while
+  /// the master switch is on.
+  Future<void> setKinds(
+    SharedPreferences prefs,
+    Map<String, bool> values,
+  ) async {
+    for (final e in values.entries) {
+      await prefs.setBool(e.key, e.value);
+    }
+    final master = isEnabled(prefs, kNotificationEnabled);
+    for (final e in values.entries) {
+      try {
+        await syncKind(e.key, master && e.value);
+      } catch (err) {
+        debugPrint('Could not sync ${e.key}: $err');
+      }
+    }
+  }
+
+  /// (Un)subscribes one kind's topics: its fixed topic, or every followed
+  /// title's or author's.
+  Future<void> syncKind(String prefKey, bool on) async {
+    final type = kNotificationTypes.firstWhere((t) => t.prefKey == prefKey);
+    final topic = type.topic;
+    if (topic != null) {
+      on ? await subscribeToTopic(topic) : await unsubscribeFromTopic(topic);
+    } else if (prefKey == kNotificationFollowedTitles) {
+      await syncFollowedTitleTopics(on);
+    } else if (prefKey == kNotificationFollowedPeople) {
+      await syncFollowedAuthorTopics(on);
+    }
   }
 
   // --- Defaults for unset preferences -----------------------------------------
@@ -41,11 +136,13 @@ class NotificationService {
   static const _calmDefaults = 'calm';
   static const _legacyDefaults = 'legacy';
 
-  /// The kinds a new install starts with. "People you follow" only reaches
-  /// someone who follows an author, which they choose one by one.
+  /// The kinds a new install starts with: one quote a day. "People you
+  /// follow" and "New from titles you follow" only reach someone who
+  /// follows an author or a title, which they choose one by one.
   static const Set<String> calmDefaultOn = {
     kNotificationQuoteOfTheDay,
     kNotificationFollowedPeople,
+    kNotificationFollowedTitles,
   };
 
   /// Keys only an install that has already run (an older version) can have.
@@ -260,10 +357,12 @@ class NotificationService {
     final q = await quietHours();
     if (!q.enabled) return false;
     final now = at ?? DateTime.now();
-    final minute = now.hour * 60 + now.minute;
-    // A window can wrap midnight (22:00 → 07:00).
-    return q.start <= q.end
-        ? minute >= q.start && minute < q.end
-        : minute >= q.start || minute < q.end;
+    return inQuietWindow(now.hour * 60 + now.minute, q.start, q.end);
   }
+
+  /// Whether [minute] (after midnight) falls in the window [start, end).
+  /// A window can wrap midnight (22:00 → 07:00).
+  static bool inQuietWindow(int minute, int start, int end) => start <= end
+      ? minute >= start && minute < end
+      : minute >= start || minute < end;
 }

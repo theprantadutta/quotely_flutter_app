@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -6,6 +8,8 @@ import '../components/thread/thread.dart';
 import '../constants/notification_types.dart';
 import '../constants/shared_preference_keys.dart';
 import '../navigation/routes.dart';
+import '../services/app_analytics.dart';
+import '../services/notification_policy.dart';
 import '../services/notification_service.dart';
 
 /// "10 PM" on the hour, "10:30 PM" otherwise. 24-hour locales keep ":00".
@@ -36,6 +40,9 @@ class _SettingsNotificationState extends State<SettingsNotificationScreen> {
   bool _quietEnabled = true;
   int _quietStart = NotificationService.defaultQuietStart;
   int _quietEnd = NotificationService.defaultQuietEnd;
+  int _dailyMinutes = DailyQuoteTime.defaultMinutes;
+  bool _calmNote = false;
+  List<String> _paused = const [];
 
   @override
   void initState() {
@@ -57,7 +64,78 @@ class _SettingsNotificationState extends State<SettingsNotificationScreen> {
       _quietEnabled = quiet.enabled;
       _quietStart = quiet.start;
       _quietEnd = quiet.end;
+      _dailyMinutes = DailyQuoteTime.minutes(prefs);
+      _calmNote = CalmMigration.showNote(prefs);
+      _paused = PushBackoff.pausedKinds(prefs);
     });
+  }
+
+  /// A change made here is the user's own: the backoff and migration notes
+  /// have done their job.
+  Future<void> _userTookOver(SharedPreferences prefs) async {
+    if (_calmNote || _paused.isNotEmpty) {
+      setState(() {
+        _calmNote = false;
+        _paused = const [];
+      });
+    }
+    await CalmMigration.dismissNote(prefs);
+    if (PushBackoff.isApplied(prefs)) await PushBackoff.clear(prefs);
+  }
+
+  Future<void> _restorePaused() async {
+    final prefs = _prefs ?? await SharedPreferences.getInstance();
+    final paused = _paused;
+    setState(() {
+      for (final k in paused) {
+        _values[k] = true;
+      }
+      _paused = const [];
+    });
+    await PushBackoff.restore(prefs, NotificationService());
+    unawaited(NotifProfile.report());
+  }
+
+  Future<void> _dismissCalmNote() async {
+    setState(() => _calmNote = false);
+    final prefs = _prefs ?? await SharedPreferences.getInstance();
+    await CalmMigration.dismissNote(prefs);
+  }
+
+  Future<void> _pickDailyTime() async {
+    final previous = _dailyMinutes;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: previous ~/ 60, minute: previous % 60),
+      helpText: 'Quote of the day arrives at',
+    );
+    if (picked == null) return;
+    final minutes = picked.hour * 60 + picked.minute;
+    if (minutes == previous) return;
+    if (mounted) setState(() => _dailyMinutes = minutes);
+    final prefs = _prefs ?? await SharedPreferences.getInstance();
+    await prefs.setInt(kDailyQuoteMinutesKey, minutes);
+    logAppEvent('notification_time_changed', {
+      'kind': NotificationKind.qotdLocal,
+      'minutes': minutes,
+      'previous': previous,
+    });
+    await NotificationService().syncDailyQuote();
+  }
+
+  /// "Every morning at 8 AM, your time", or the end of quiet hours when
+  /// they swallow the chosen time.
+  String _dailyDescription(BuildContext context) {
+    final effective = DailyQuoteTime.effectiveMinutes(
+      _dailyMinutes,
+      quietEnabled: _quietEnabled,
+      quietStart: _quietStart,
+      quietEnd: _quietEnd,
+    );
+    final at = formatMinutes(context, effective);
+    return effective == _dailyMinutes
+        ? 'Every morning at $at, your time \u00b7 Change'
+        : 'At $at, when quiet hours end \u00b7 Change';
   }
 
   /// Same semantics as before: the master switch flips every preference and
@@ -65,6 +143,7 @@ class _SettingsNotificationState extends State<SettingsNotificationScreen> {
   Future<void> _set(String key, bool value) async {
     final service = NotificationService();
     final prefs = _prefs ?? await SharedPreferences.getInstance();
+    await _userTookOver(prefs);
     if (key == kNotificationEnabled) {
       setState(() => _values.updateAll((_, _) => value));
       for (final k in _values.keys) {
@@ -75,24 +154,13 @@ class _SettingsNotificationState extends State<SettingsNotificationScreen> {
             ? await service.subscribeToAllTopic()
             : await service.unsubscribeFromAllTopic();
       } catch (_) {}
+      unawaited(NotifProfile.report());
       return;
     }
     setState(() => _values[key] = value);
-    await prefs.setBool(key, value);
-    final type = kNotificationTypes.firstWhere((t) => t.prefKey == key);
-    try {
-      if (type.topic != null) {
-        value
-            ? await service.subscribeToTopic(type.topic!)
-            : await service.unsubscribeFromTopic(type.topic!);
-      } else if (key == kNotificationFollowedTitles) {
-        await service.syncFollowedTitleTopics(value);
-      } else if (key == kNotificationFollowedPeople) {
-        await service.syncFollowedAuthorTopics(value);
-      }
-    } catch (_) {
-      // Offline or FCM not ready; the next launch re-subscribes enabled ones.
-    }
+    // Offline or FCM not ready: the next launch re-subscribes enabled ones.
+    await service.setKinds(prefs, {key: value});
+    unawaited(NotifProfile.report());
   }
 
   Future<void> _editQuietHours() async {
@@ -114,6 +182,8 @@ class _SettingsNotificationState extends State<SettingsNotificationScreen> {
               start ? kQuietHoursStartKey : kQuietHoursEndKey,
               minutes,
             );
+            // The daily quote moves out of the new window.
+            unawaited(NotificationService().syncDailyQuote());
           }
 
           return QSheetFrame(
@@ -137,7 +207,13 @@ class _SettingsNotificationState extends State<SettingsNotificationScreen> {
                         onChanged: (v) {
                           setState(() => _quietEnabled = v);
                           setSheet(() {});
-                          _prefs?.setBool(kQuietHoursEnabledKey, v);
+                          unawaited(
+                            _prefs
+                                ?.setBool(kQuietHoursEnabledKey, v)
+                                .then(
+                                  (_) => NotificationService().syncDailyQuote(),
+                                ),
+                          );
                         },
                       ),
                     ),
@@ -229,6 +305,22 @@ class _SettingsNotificationState extends State<SettingsNotificationScreen> {
               ],
             ),
           ),
+          if (_paused.isNotEmpty)
+            _Note(
+              text:
+                  'Paused: recent notifications went unopened, so you now '
+                  'get just Quote of the day.',
+              action: 'Turn them back on',
+              onAction: _restorePaused,
+            )
+          else if (_calmNote)
+            _Note(
+              text:
+                  'We trimmed notifications to one quote a day. Turn on '
+                  'more below.',
+              action: 'OK',
+              onAction: _dismissCalmNote,
+            ),
           for (final group in NotificationGroup.values) ...[
             const SizedBox(height: 18),
             SectionOverline(group.label),
@@ -242,7 +334,12 @@ class _SettingsNotificationState extends State<SettingsNotificationScreen> {
                     for (final type in notificationTypesIn(group))
                       GroupedRow(
                         title: type.title,
-                        description: type.schedule,
+                        description: type.prefKey == kNotificationQuoteOfTheDay
+                            ? _dailyDescription(context)
+                            : type.schedule,
+                        onTap: type.prefKey == kNotificationQuoteOfTheDay
+                            ? _pickDailyTime
+                            : null,
                         isNew: type.isNew,
                         trailing: QToggle(
                           value: _values[type.prefKey] ?? true,
@@ -267,6 +364,41 @@ class _SettingsNotificationState extends State<SettingsNotificationScreen> {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The one-line note above the toggles: why something changed, and the one
+/// action that undoes or acknowledges it.
+class _Note extends StatelessWidget {
+  final String text;
+  final String action;
+  final VoidCallback onAction;
+
+  const _Note({
+    required this.text,
+    required this.action,
+    required this.onAction,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: QCard(
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                text,
+                style: context.qt.meta.copyWith(color: context.q.mute),
+              ),
+            ),
+            QTextButton(label: action, onPressed: onAction),
+          ],
+        ),
       ),
     );
   }

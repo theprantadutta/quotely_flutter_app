@@ -53,26 +53,12 @@ abstract final class NotificationTrim {
     SharedPreferences prefs,
     NotificationService service,
   ) async {
-    for (final type in kNotificationTypes) {
-      await prefs.setBool(
-        type.prefKey,
-        type.prefKey == kNotificationQuoteOfTheDay,
-      );
-    }
     await prefs.setBool(kNotificationEnabled, true);
+    await service.setKinds(prefs, {
+      for (final type in kNotificationTypes)
+        type.prefKey: type.prefKey == kNotificationQuoteOfTheDay,
+    });
     try {
-      for (final type in kNotificationTypes) {
-        final topic = type.topic;
-        if (topic == null) {
-          if (type.prefKey == kNotificationFollowedTitles) {
-            await service.syncFollowedTitleTopics(false);
-          }
-        } else if (type.prefKey == kNotificationQuoteOfTheDay) {
-          await service.subscribeToTopic(topic);
-        } else {
-          await service.unsubscribeFromTopic(topic);
-        }
-      }
       // Announcements to everyone stay on, as they do for new installs.
       await service.subscribeToTopic(kNotificationAllTopic);
     } catch (e) {

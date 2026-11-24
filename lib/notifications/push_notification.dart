@@ -1,27 +1,43 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:async_queue/async_queue.dart';
+import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show Color;
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:go_router/go_router.dart';
 import 'package:quotely_flutter_app/services/notification_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../firebase_options.dart';
 import '../navigation/app_navigation.dart';
+import '../service_locator/init_service_locators.dart';
+import '../services/app_analytics.dart';
+import '../services/notification_policy.dart';
+import 'daily_quote.dart';
 
 @pragma('vm:entry-point')
 class PushNotifications {
   static final _firebaseMessaging = FirebaseMessaging.instance;
   static final _flutterLocalNotificationsPlugin =
       FlutterLocalNotificationsPlugin();
-  static const String _channelId = 'quotely_notification_channel';
+
+  /// The Android channel every Quotely notification posts to.
+  static const String channelId = 'quotely_notification_channel';
   static final AsyncQueue asyncQueue = AsyncQueue();
 
   // Main initialization
   static Future<void> init() async {
     try {
+      // Quote of the day is scheduled on the device, at the user's morning
+      // (see NotificationService.subscribeToTopic).
+      NotificationService.defaultDailyQuote = DailyQuote.sync;
+
       // 1. Setup notification channel (Android)
       // await _createNotificationChannel();
       asyncQueue.addJob(
@@ -66,20 +82,52 @@ class PushNotifications {
       // 6. Subscribe to topics (once)
       // await _subscribeToTopics();
       asyncQueue.addJob(
-        (_) => Future.delayed(
-          const Duration(milliseconds: 1200),
-          () => NotificationService().initializeNotificationPreferencesOnce(),
-        ),
+        (_) => Future.delayed(const Duration(milliseconds: 1200), _onLaunch),
       );
     } catch (e) {
       debugPrint('PushNotifications initialization failed: $e');
     }
   }
 
+  static AppLifecycleListener? _lifecycle;
+
+  /// Launch: the one-time calm migration, then the usual subscriptions
+  /// (which also schedule the daily quote), then the app counts as opened.
+  static Future<void> _onLaunch() async {
+    try {
+      final service = NotificationService();
+      final prefs = await SharedPreferences.getInstance();
+      await CalmMigration.run(prefs, service);
+      await service.initializeNotificationPreferencesOnce();
+      await PushBackoff.recordOpen(prefs);
+      await NotifProfile.report();
+    } catch (e) {
+      debugPrint('Notification launch setup failed: $e');
+    }
+    _lifecycle ??= AppLifecycleListener(onResume: () => unawaited(_onResume()));
+  }
+
+  /// Back in the app: it counts as opened (the background handler may have
+  /// written prefs meanwhile, so they are re-read), and a daily-quote queue
+  /// older than a few hours rolls forward.
+  static Future<void> _onResume() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.reload();
+      await PushBackoff.recordOpen(prefs);
+      if (DailyQuote.isStale(prefs)) {
+        await NotificationService().syncDailyQuote();
+      }
+      await NotifProfile.report();
+    } catch (e) {
+      debugPrint('Notification resume failed: $e');
+    }
+  }
+
   // Notification Channel Setup (Android)
   static Future<void> _createNotificationChannel() async {
     const AndroidNotificationChannel channel = AndroidNotificationChannel(
-      _channelId,
+      channelId,
       'Quotely Notifications',
       description: 'Notifications for new releases and updates.',
       importance: Importance.max,
@@ -133,6 +181,20 @@ class PushNotifications {
       settings: initializationSettings,
       onDidReceiveNotificationResponse: _onNotificationTap,
     );
+
+    // A local notification (the daily quote) that launched the app from
+    // terminated reaches no callback above; open its route here, once the
+    // first screen is up.
+    try {
+      final launch = await _flutterLocalNotificationsPlugin
+          .getNotificationAppLaunchDetails();
+      final response = launch?.notificationResponse;
+      if ((launch?.didNotificationLaunchApp ?? false) && response != null) {
+        _onNotificationTap(response, state: 'launch');
+      }
+    } catch (e) {
+      debugPrint('Notification launch details failed: $e');
+    }
   }
 
   // FCM Services Setup
@@ -151,7 +213,12 @@ class PushNotifications {
     final RemoteMessage? message = await _firebaseMessaging.getInitialMessage();
     if (message != null) {
       debugPrint("Launched from terminated state");
-      _handleNotificationTap(message.data);
+      _handleNotificationTap(
+        message.data,
+        kind: NotificationKind.of(from: message.from, data: message.data),
+        origin: 'push',
+        state: 'launch',
+      );
     }
   }
 
@@ -179,7 +246,7 @@ class PushNotifications {
         if (apnsToken == null) {
           if (maxRetries > 0) {
             await Future.delayed(const Duration(seconds: 10));
-            return getFCMToken(maxRetries: maxRetries - 1);
+            return await getFCMToken(maxRetries: maxRetries - 1);
           }
           debugPrint(
             'APNs token unavailable (simulator?), skipping FCM token.',
@@ -216,7 +283,7 @@ class PushNotifications {
   }) async {
     const AndroidNotificationDetails androidDetails =
         AndroidNotificationDetails(
-          _channelId,
+          channelId,
           'Quotely Notifications',
           channelDescription: 'Notifications for new releases and updates.',
           importance: Importance.max,
@@ -249,47 +316,110 @@ class PushNotifications {
       await showSimpleNotification(
         title: message.notification!.title!,
         body: message.notification!.body!,
-        payload: jsonEncode(message.data),
+        // The kind travels with the tap, which no longer knows the topic.
+        payload: jsonEncode({
+          ...message.data,
+          'kind': NotificationKind.of(from: message.from, data: message.data),
+          'origin': 'push',
+        }),
       );
     }
   }
 
   static void _handleBackgroundMessageTap(RemoteMessage message) {
     debugPrint("Background notification tapped");
-    _handleNotificationTap(message.data);
+    _handleNotificationTap(
+      message.data,
+      kind: NotificationKind.of(from: message.from, data: message.data),
+      origin: 'push',
+      state: 'background',
+    );
   }
 
+  /// A push arrived while the app was in the background or closed (on
+  /// Android every notification message comes through here; on iOS only
+  /// content-available ones). It counts toward [PushBackoff]; the push that
+  /// crosses the line switches the extra kinds off right here, since
+  /// someone who ignores notifications may not open the app again.
   @pragma('vm:entry-point')
   static Future<void> _firebaseBackgroundMessage(RemoteMessage? message) async {
-    if (message?.notification != null) {
-      debugPrint("Background notification received");
+    if (message?.notification == null) return;
+    debugPrint("Background notification received");
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.reload();
+      if (!await PushBackoff.recordIgnored(prefs)) return;
+      // A background isolate starts with nothing set up.
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+      if (!getIt.isRegistered<FirebaseAnalytics>()) {
+        getIt.registerSingleton<FirebaseAnalytics>(FirebaseAnalytics.instance);
+      }
+      await PushBackoff.apply(prefs, NotificationService());
+      await NotifProfile.report();
+    } catch (e) {
+      debugPrint('Push backoff failed: $e');
     }
   }
 
-  // Notification Tap Handler
-  static void _onNotificationTap(NotificationResponse response) {
+  // Notification Tap Handler: local notifications, which are the daily
+  // quote and pushes shown while the app was in the foreground.
+  static void _onNotificationTap(
+    NotificationResponse response, {
+    String state = 'foreground',
+  }) {
     if (response.payload != null) {
       try {
-        final data = jsonDecode(response.payload!);
-        _handleNotificationTap(data);
+        final data = Map<String, dynamic>.from(
+          jsonDecode(response.payload!) as Map,
+        );
+        final kind = NotificationKind.of(data: data);
+        _handleNotificationTap(
+          data,
+          kind: kind,
+          origin:
+              data['origin']?.toString() ??
+              (kind == NotificationKind.qotdLocal ? 'local' : 'push'),
+          state: state,
+        );
       } catch (e) {
         debugPrint("Error parsing notification payload: $e");
       }
     }
   }
 
-  static void _handleNotificationTap(Map<String, dynamic> data) {
-    // Get the current context from your navigation key
-    final context = AppNavigation.rootNavigatorKey.currentContext;
-    if (context == null) {
-      debugPrint('No context available for navigation');
-      return;
-    }
+  /// Logs the open (`notif_open`: Firebase reserves `notification_open` for
+  /// its own automatic event, which only covers FCM pushes) and opens the
+  /// route. Right after a cold launch the router may not be up yet, so it
+  /// waits for it a little.
+  static Future<void> _handleNotificationTap(
+    Map<String, dynamic> data, {
+    required String kind,
+    required String origin,
+    required String state,
+  }) async {
+    logAppEvent('notif_open', {
+      'kind': kind,
+      'origin': origin,
+      'state': state,
+      if (data['source'] != null) 'source': data['source'].toString(),
+    });
 
     // Check if routeName exists and is a non-empty string
     final routeName = data['routeName']?.toString();
     if (routeName == null || routeName.isEmpty) {
       debugPrint('No valid routeName found in notification data: $data');
+      return;
+    }
+
+    var context = AppNavigation.rootNavigatorKey.currentContext;
+    for (var i = 0; context == null && i < 10; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      context = AppNavigation.rootNavigatorKey.currentContext;
+    }
+    if (context == null || !context.mounted) {
+      debugPrint('No context available for navigation');
       return;
     }
 

@@ -108,6 +108,14 @@ class LocalFirst {
     );
   }
 
+  /// The saved copy of [url]'s last 200 response, or null, without touching
+  /// the network. [todayOnly] as in [get].
+  static Future<String?> peek(
+    String url, {
+    bool todayOnly = false,
+    Set<String> ignoreParams = const {'seed'},
+  }) => _read(_keyFor(url, ignoreParams), todayOnly: todayOnly);
+
   static String _keyFor(String url, Set<String> ignoreParams) {
     final uri = Uri.parse(url);
     final params = Map.of(uri.queryParameters)
