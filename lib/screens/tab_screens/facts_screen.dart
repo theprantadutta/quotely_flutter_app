@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../components/review_prompt.dart';
 import '../../components/thread/facts_score.dart';
 import '../../components/thread/thread.dart';
 import '../../components/settings_button.dart';
@@ -329,6 +330,7 @@ class _FactsScreenState extends ConsumerState<FactsScreen>
         'category': _current?.aiFactCategory ?? '',
       },
     );
+    if (right) ReviewPrompt.afterPositiveMoment(ReviewTrigger.factCorrect);
   }
 
   void _next() {

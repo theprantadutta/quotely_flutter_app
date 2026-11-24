@@ -351,7 +351,7 @@ class _SupportUsScreenState extends State<SupportUsScreen> {
                   label: 'Rate the app',
                   icon: Icons.star_rounded,
                   filled: true,
-                  onPressed: openStoreReviewPage,
+                  onPressed: () => openStoreReviewPage(source: 'support'),
                 ),
               ),
               const SizedBox(width: 10),

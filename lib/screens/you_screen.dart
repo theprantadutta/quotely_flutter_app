@@ -223,11 +223,11 @@ class _YouScreenState extends ConsumerState<YouScreen> {
                 chevron: true,
                 onTap: () => showFeedbackSheet(context),
               ),
-              const GroupedRow(
+              GroupedRow(
                 title: 'Rate Quotely',
                 description: 'A review helps others find us',
                 chevron: true,
-                onTap: openStoreReviewPage,
+                onTap: () => openStoreReviewPage(source: 'settings'),
               ),
             ],
           ),

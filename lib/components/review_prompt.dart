@@ -3,68 +3,144 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../navigation/app_navigation.dart';
 import '../services/app_analytics.dart';
 import '../services/review_prompt_policy.dart';
 import '../services/store_review.dart';
-import 'feedback_sheet.dart';
-import 'thread/thread.dart';
 
-/// App-wide hooks for the "Enjoying Quotely?" prompt.
+export '../services/review_prompt_policy.dart' show ReviewTrigger;
+
+/// App-wide hooks for the review request: the OS's native in-app review
+/// dialog, asked for right after a positive moment (a save, a share, a
+/// right True/False answer) once [ReviewPromptPolicy] allows it. No sheet
+/// of our own comes first: store rules forbid asking the user's opinion
+/// before the review dialog.
 abstract final class ReviewPrompt {
   /// Clock for the policy. Replaceable in tests.
   @visibleForTesting
   static DateTime Function() clock = DateTime.now;
 
-  static bool _shownThisSession = false;
+  /// The navigator whose top route [appIsCalm] checks. Replaceable in tests.
+  @visibleForTesting
+  static GlobalKey<NavigatorState> navigatorKey =
+      AppNavigation.rootNavigatorKey;
+
+  /// `--dart-define=QUOTELY_REVIEW_DEBUG=true`: for checking the flow on a
+  /// device. Skips the days-of-use, first-session, spacing and lifetime
+  /// rules (once per session still holds). Never ship a build with it.
+  static const _debugForce = bool.fromEnvironment('QUOTELY_REVIEW_DEBUG');
+
+  /// Null until [start] knows whether this process began the install's
+  /// first session; no request until then.
+  static bool? _firstSession;
+  static bool _requestedThisSession = false;
+  static bool _waiting = false;
   static AppLifecycleListener? _lifecycle;
 
   @visibleForTesting
-  static void resetSession() => _shownThisSession = false;
+  static void resetSession({bool firstSession = false}) {
+    _firstSession = firstSession;
+    _requestedThisSession = false;
+    _waiting = false;
+  }
 
   static Future<ReviewPromptPolicy> policy() async =>
       ReviewPromptPolicy(await SharedPreferences.getInstance(), clock: clock);
 
-  /// Counts today as a day of use now and on every resume. Never throws.
+  /// Counts today as a day of use now and on every resume, and logs
+  /// review_prompt_eligible the first time the user qualifies. Never throws.
   static Future<void> start() async {
-    Future<void> record() async {
+    Future<void> record({required bool coldStart}) async {
       try {
-        await (await policy()).recordAppOpen();
+        final p = await policy();
+        final first = await p.recordAppOpen();
+        if (coldStart) _firstSession = first;
+        if (await p.claimFirstEligible()) {
+          logAppEvent('review_prompt_eligible', {
+            'active_days': p.activeDays,
+            'days_since_install': p.daysSinceInstall,
+          });
+        }
       } catch (e) {
         debugPrint('Recording app use failed: $e');
       }
     }
 
-    _lifecycle ??= AppLifecycleListener(onResume: () => unawaited(record()));
-    await record();
+    _lifecycle ??= AppLifecycleListener(
+      onResume: () => unawaited(record(coldStart: false)),
+    );
+    await record(coldStart: true);
   }
 
-  /// Shows the prompt if it is due, at a calm moment. Waits [settle] (content
-  /// loaded, the user reading), then shows it only while [isCalm] holds and
-  /// nothing else is on top: no sheet, dialog or pushed screen. If the moment
-  /// isn't calm it checks again every [retryEvery], up to [attempts] times,
-  /// then gives up for this session.
-  static Future<void> maybeShow(
-    BuildContext context, {
-    required bool Function() isCalm,
-    Duration settle = const Duration(seconds: 8),
-    Duration retryEvery = const Duration(seconds: 10),
-    int attempts = 6,
+  /// Call right after a positive moment. Fire and forget; never throws.
+  static void afterPositiveMoment(ReviewTrigger trigger) =>
+      unawaited(onPositiveMoment(trigger));
+
+  /// Asks the OS for a review if the policy allows it, once the moment has
+  /// settled: waits [settle] (the heart animates, the share sheet closes, the
+  /// answer shows), then asks only while [isCalm] holds (default
+  /// [appIsCalm]). If it isn't calm, checks again every [retryEvery], up to
+  /// [attempts] times, then leaves it for the next positive moment.
+  @visibleForTesting
+  static Future<void> onPositiveMoment(
+    ReviewTrigger trigger, {
+    Duration settle = const Duration(seconds: 2),
+    Duration retryEvery = const Duration(seconds: 3),
+    int attempts = 5,
+    bool Function()? isCalm,
   }) async {
-    if (_shownThisSession) return;
+    if (!_mayAskThisSession || _waiting) return;
     try {
-      if (!(await policy()).isDue) return;
+      if (!_isDue(await policy())) return;
+      _waiting = true;
       await Future<void>.delayed(settle);
       for (var i = 0; i < attempts; i++) {
-        if (!context.mounted || _shownThisSession) return;
-        if (isCalm() && nothingOnTop(context)) {
-          await _show(context);
+        if (!_mayAskThisSession) return;
+        if ((isCalm ?? appIsCalm)()) {
+          await _request(trigger);
           return;
         }
         await Future<void>.delayed(retryEvery);
       }
     } catch (e) {
-      debugPrint('Review prompt failed: $e');
+      debugPrint('Review request failed: $e');
+    } finally {
+      _waiting = false;
     }
+  }
+
+  static bool get _mayAskThisSession =>
+      !_requestedThisSession && (_debugForce || _firstSession == false);
+
+  static bool _isDue(ReviewPromptPolicy p) => _debugForce || p.isDue;
+
+  static Future<void> _request(ReviewTrigger trigger) async {
+    final p = await policy();
+    if (!_mayAskThisSession || !_isDue(p)) return;
+    _requestedThisSession = true;
+    await p.recordAsked();
+    logAppEvent('review_requested', {
+      'trigger': trigger.wire,
+      'active_days': p.activeDays,
+      'times_asked': p.timesAsked,
+    });
+    await requestInAppReview();
+  }
+
+  /// The app is in the foreground and no sheet, dialog or menu is open on
+  /// the root navigator (pushed screens are fine).
+  static bool appIsCalm() {
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (state != null && state != AppLifecycleState.resumed) return false;
+    final navigator = navigatorKey.currentState;
+    if (navigator == null) return false;
+    Route<dynamic>? top;
+    // Visits the top route only: returning true stops before any pop.
+    navigator.popUntil((route) {
+      top = route;
+      return true;
+    });
+    return top is! PopupRoute;
   }
 
   /// No sheet, dialog or pushed screen over [context]'s screen.
@@ -73,85 +149,5 @@ abstract final class ReviewPrompt {
     if (route != null && !route.isCurrent) return false;
     final root = Navigator.maybeOf(context, rootNavigator: true);
     return root == null || !root.canPop();
-  }
-
-  static Future<void> _show(BuildContext context) async {
-    _shownThisSession = true;
-    final p = await policy();
-    if (!p.isDue || !context.mounted) return;
-    await p.recordShown();
-    logAppEvent('review_prompt_shown', {'times_asked': p.timesAsked});
-    if (!context.mounted) return;
-    final answer = await showQSheet<ReviewPromptAnswer>(
-      context,
-      builder: (_) => const ReviewPromptSheet(),
-    );
-    final effective = answer ?? ReviewPromptAnswer.later;
-    await p.recordAnswer(effective);
-    logAppEvent('review_prompt_answer', {
-      'answer': answer?.wire ?? 'dismissed',
-    });
-    switch (effective) {
-      case ReviewPromptAnswer.yes:
-        await requestInAppReview();
-      case ReviewPromptAnswer.notReally:
-        if (context.mounted) {
-          await showFeedbackSheet(context, title: 'What could be better?');
-        }
-      case ReviewPromptAnswer.later:
-        break;
-    }
-  }
-}
-
-/// "Enjoying Quotely?": Yes! / Not really / Later.
-class ReviewPromptSheet extends StatelessWidget {
-  const ReviewPromptSheet({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.q;
-    void answer(ReviewPromptAnswer a) => Navigator.of(context).pop(a);
-    return QSheetFrame(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Center(child: BrandIcon(size: 56, radius: 13)),
-          const SizedBox(height: 14),
-          Semantics(
-            header: true,
-            child: Text(
-              'Enjoying Quotely?',
-              textAlign: TextAlign.center,
-              style: context.qt.sectionTitle,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'You’ve been reading with us for a while. We’d love to know how '
-            'it’s going.',
-            textAlign: TextAlign.center,
-            style: context.qt.body.copyWith(color: t.mute),
-          ),
-          const SizedBox(height: 18),
-          PrimaryButton(
-            label: 'Yes!',
-            onPressed: () => answer(ReviewPromptAnswer.yes),
-          ),
-          const SizedBox(height: 10),
-          SecondaryButton(
-            label: 'Not really',
-            onPressed: () => answer(ReviewPromptAnswer.notReally),
-          ),
-          const SizedBox(height: 4),
-          Center(
-            child: QTextButton(
-              label: 'Later',
-              onPressed: () => answer(ReviewPromptAnswer.later),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }

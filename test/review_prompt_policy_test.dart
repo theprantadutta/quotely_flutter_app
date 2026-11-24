@@ -29,91 +29,100 @@ void main() {
   });
 
   test('opens on the same day count once; first open is kept', () async {
-    await policy.recordAppOpen();
+    expect(await policy.recordAppOpen(), isTrue, reason: 'first open');
     now = now.add(const Duration(hours: 5));
-    await policy.recordAppOpen();
+    expect(await policy.recordAppOpen(), isFalse);
     expect(policy.activeDays, 1);
     now = now.add(const Duration(days: 1));
     await policy.recordAppOpen();
     expect(policy.activeDays, 2);
     expect(policy.firstOpen, DateTime(2026, 1, 1, 10));
+    expect(policy.daysSinceInstall, 1);
   });
 
   test('not due before any use', () {
     expect(policy.isDue, isFalse);
   });
 
-  test('not due after 14 active days, due after 15', () async {
-    await useDaily(14);
+  test('not due on the 2nd active day, due on the 3rd', () async {
+    await useDaily(2);
     expect(policy.isDue, isFalse);
     now = now.add(const Duration(days: 1));
     await policy.recordAppOpen();
-    expect(policy.activeDays, 15);
+    expect(policy.activeDays, 3);
     expect(policy.isDue, isTrue);
   });
 
-  test('due 30 days after the first open even with few active days', () async {
+  test('calendar time alone does not make it due', () async {
     await policy.recordAppOpen();
-    now = now.add(const Duration(days: 29));
+    now = now.add(const Duration(days: 90));
     await policy.recordAppOpen();
-    expect(policy.isDue, isFalse);
-    now = now.add(const Duration(days: 1));
     expect(policy.activeDays, 2);
-    expect(policy.isDue, isTrue);
+    expect(policy.isDue, isFalse);
   });
 
-  test('re-asked only after 30 days, whatever the answer', () async {
-    await useDaily(15);
-    await policy.recordShown();
-    await policy.recordAnswer(ReviewPromptAnswer.later);
+  test('asked again only after 60 days', () async {
+    await useDaily(3);
+    await policy.recordAsked();
     expect(policy.isDue, isFalse);
 
-    now = now.add(const Duration(days: 29));
+    now = now.add(const Duration(days: 59));
     expect(policy.isDue, isFalse);
     now = now.add(const Duration(days: 1));
     expect(policy.isDue, isTrue);
   });
 
-  test('"Not really" waits 30 days too', () async {
-    await useDaily(15);
-    await policy.recordShown();
-    await policy.recordAnswer(ReviewPromptAnswer.notReally);
-    now = now.add(const Duration(days: 30));
-    expect(policy.isDue, isTrue);
-    expect(policy.lastAnswer, 'not_really');
-  });
-
-  test('after "Yes!" it stays quiet for 120 days', () async {
-    await useDaily(15);
-    await policy.recordShown();
-    await policy.recordAnswer(ReviewPromptAnswer.yes);
-
-    now = now.add(const Duration(days: 31));
-    expect(policy.isDue, isFalse);
-    now = now.add(const Duration(days: 88)); // 119 days
-    expect(policy.isDue, isFalse);
-    now = now.add(const Duration(days: 1)); // 120 days
-    expect(policy.isDue, isTrue);
-  });
-
-  test('asked at most 4 times ever', () async {
-    await useDaily(15);
+  test('asked at most 3 times ever', () async {
+    await useDaily(3);
     for (var i = 0; i < ReviewPromptPolicy.maxAsks; i++) {
       expect(policy.isDue, isTrue, reason: 'ask ${i + 1}');
-      await policy.recordShown();
-      await policy.recordAnswer(ReviewPromptAnswer.later);
-      now = now.add(const Duration(days: 31));
+      await policy.recordAsked();
+      now = now.add(const Duration(days: 61));
     }
-    expect(policy.timesAsked, ReviewPromptPolicy.maxAsks);
+    expect(policy.timesAsked, 3);
     now = now.add(const Duration(days: 365));
     expect(policy.isDue, isFalse);
   });
 
+  test('asks of the old sheet count toward the limits', () async {
+    SharedPreferences.setMockInitialValues({
+      ReviewPromptPolicy.kFirstOpen: DateTime(2025, 6, 1).toIso8601String(),
+      ReviewPromptPolicy.kActiveDays: 20,
+      ReviewPromptPolicy.kTimesAsked: 1,
+      ReviewPromptPolicy.kLastAsked: now
+          .subtract(const Duration(days: 30))
+          .toIso8601String(),
+      'review-prompt-last-yes': now.toIso8601String(),
+      'review-prompt-last-answer': 'yes',
+    });
+    await make();
+    expect(policy.isDue, isFalse, reason: 'asked 30 days ago');
+    now = now.add(const Duration(days: 30));
+    expect(policy.isDue, isTrue);
+
+    await policy.recordAppOpen();
+    final prefs = await SharedPreferences.getInstance();
+    for (final key in ReviewPromptPolicy.obsoleteKeys) {
+      expect(prefs.containsKey(key), isFalse, reason: key);
+    }
+  });
+
+  test('first eligibility is claimed once', () async {
+    await useDaily(2);
+    expect(await policy.claimFirstEligible(), isFalse);
+    now = now.add(const Duration(days: 1));
+    await policy.recordAppOpen();
+    expect(await policy.claimFirstEligible(), isTrue);
+    expect(await policy.claimFirstEligible(), isFalse);
+    await make();
+    expect(await policy.claimFirstEligible(), isFalse);
+  });
+
   test('state survives a restart', () async {
-    await useDaily(15);
-    await policy.recordShown();
+    await useDaily(3);
+    await policy.recordAsked();
     await make(); // a new instance over the same SharedPreferences
-    expect(policy.activeDays, 15);
+    expect(policy.activeDays, 3);
     expect(policy.timesAsked, 1);
     expect(policy.isDue, isFalse);
   });

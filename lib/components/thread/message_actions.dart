@@ -17,6 +17,7 @@ import '../../state_providers/favorite_fact_ids.dart';
 import '../../state_providers/favorite_quote_ids.dart';
 import '../../state_providers/scene_state.dart';
 import '../../theme/app_theme.dart';
+import '../review_prompt.dart';
 import 'q_controls.dart';
 import 'q_sheet.dart';
 import 'report_sheet.dart';
@@ -77,6 +78,16 @@ Future<void> toggleSaved(WidgetRef ref, ThreadMessage m) async {
       await DriftFactService.changeFactFavoriteStatus(m.fact!, next);
   }
   _log('favorite_toggled', {'kind': m.kind.name, 'saved': next.toString()});
+  if (next) ReviewPrompt.afterPositiveMoment(ReviewTrigger.save);
+}
+
+/// Opens the system share sheet; once it closes, unless the user backed out,
+/// the share counts as a positive moment for the review request.
+Future<void> shareThenMaybeAskForReview(ShareParams params) async {
+  final result = await SharePlus.instance.share(params);
+  if (result.status != ShareResultStatus.dismissed) {
+    ReviewPrompt.afterPositiveMoment(ReviewTrigger.share);
+  }
 }
 
 String shareTextFor(ThreadMessage m) => switch (m.kind) {
@@ -153,7 +164,7 @@ Future<void> shareMessage(
 
 Future<void> shareMessageAsText(ThreadMessage m, {Rect? origin}) async {
   _log('content_shared', {'kind': m.kind.name, 'format': 'text'});
-  await SharePlus.instance.share(
+  await shareThenMaybeAskForReview(
     ShareParams(
       text: shareTextFor(m),
       subject: _shareSubject(m),
@@ -189,7 +200,7 @@ Future<void> shareMessageAsImage(
     }
     final name = 'quotely-${m.kind.name}.png';
     _log('content_shared', {'kind': m.kind.name, 'format': 'image'});
-    await SharePlus.instance.share(
+    await shareThenMaybeAskForReview(
       ShareParams(
         files: [XFile.fromData(bytes, mimeType: 'image/png', name: name)],
         fileNameOverrides: [name],

@@ -1,16 +1,11 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quotely_flutter_app/components/feedback_sheet.dart';
-import 'package:quotely_flutter_app/components/review_prompt.dart';
 import 'package:quotely_flutter_app/components/thread/thread.dart';
 import 'package:quotely_flutter_app/dtos/ai_fact_dto.dart';
 import 'package:quotely_flutter_app/dtos/quote_dto.dart';
 import 'package:quotely_flutter_app/services/report_outbox.dart';
-import 'package:quotely_flutter_app/services/review_prompt_policy.dart';
-import 'package:quotely_flutter_app/services/store_review.dart' as store;
 import 'package:quotely_flutter_app/services/user_reports.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -77,9 +72,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        _host(
-          (c) => showReportSheet(c, ThreadMessage.fromQuote(_quote)),
-        ),
+        _host((c) => showReportSheet(c, ThreadMessage.fromQuote(_quote))),
       );
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
@@ -225,110 +218,6 @@ void main() {
       expect(p.containsKey('platform'), isFalse);
       expect(p.containsKey('appVersion'), isFalse);
       expect(p.containsKey('contactEmail'), isFalse);
-    });
-  });
-
-  group('review prompt', () {
-    final now = DateTime(2026, 11, 2, 10);
-    late int reviewRequests;
-
-    setUp(() {
-      // First opened 40 days ago: due.
-      SharedPreferences.setMockInitialValues({
-        ReviewPromptPolicy.kFirstOpen: now
-            .subtract(const Duration(days: 40))
-            .toIso8601String(),
-        ReviewPromptPolicy.kActiveDays: 6,
-      });
-      ReviewPrompt.clock = () => now;
-      ReviewPrompt.resetSession();
-      reviewRequests = 0;
-      store.requestInAppReview = () async => reviewRequests++;
-    });
-
-    Widget prompt() => _host(
-      (c) => ReviewPrompt.maybeShow(
-        c,
-        isCalm: () => true,
-        settle: Duration.zero,
-        retryEvery: Duration.zero,
-        attempts: 1,
-      ),
-    );
-
-    testWidgets('"Yes!" asks the OS for a review and is remembered', (
-      tester,
-    ) async {
-      await tester.pumpWidget(prompt());
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Enjoying Quotely?'), findsOneWidget);
-      await tester.tap(find.text('Yes!'));
-      await tester.pumpAndSettle();
-
-      expect(reviewRequests, 1);
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getInt(ReviewPromptPolicy.kTimesAsked), 1);
-      expect(prefs.getString(ReviewPromptPolicy.kLastAnswer), 'yes');
-    });
-
-    testWidgets('"Not really" opens the feedback sheet', (tester) async {
-      await tester.pumpWidget(prompt());
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Not really'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('What could be better?'), findsOneWidget);
-      expect(reviewRequests, 0);
-    });
-
-    testWidgets('shown once per session', (tester) async {
-      await tester.pumpWidget(prompt());
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Later'));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
-      expect(find.text('Enjoying Quotely?'), findsNothing);
-    });
-
-    testWidgets('never over another sheet', (tester) async {
-      late BuildContext page;
-      await tester.pumpWidget(
-        _host((c) {
-          page = c;
-          showQSheet(c, builder: (_) => const Text('another sheet'));
-        }),
-      );
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
-      expect(find.text('another sheet'), findsOneWidget);
-
-      // Not awaited: its delays only advance while the tester pumps.
-      unawaited(
-        ReviewPrompt.maybeShow(
-          page,
-          isCalm: () => true,
-          settle: Duration.zero,
-          retryEvery: Duration.zero,
-          attempts: 1,
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Enjoying Quotely?'), findsNothing);
-    });
-
-    testWidgets('not shown before it is due', (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      await tester.pumpWidget(prompt());
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
-      expect(find.text('Enjoying Quotely?'), findsNothing);
     });
   });
 }

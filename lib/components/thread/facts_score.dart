@@ -335,7 +335,7 @@ Future<void> shareFactsScore(
               if (!onRendered()) return;
               if (bytes == null) {
                 _logShared(round, streak, 'text');
-                await SharePlus.instance.share(
+                await shareThenMaybeAskForReview(
                   ShareParams(
                     text: text,
                     subject: subject,
@@ -346,7 +346,7 @@ Future<void> shareFactsScore(
               }
               const name = 'quotely-true-or-false.png';
               _logShared(round, streak, 'image');
-              await SharePlus.instance.share(
+              await shareThenMaybeAskForReview(
                 ShareParams(
                   files: [
                     XFile.fromData(bytes, mimeType: 'image/png', name: name),
@@ -365,7 +365,7 @@ Future<void> shareFactsScore(
             onTap: () {
               Navigator.of(sheet).pop();
               _logShared(round, streak, 'text');
-              SharePlus.instance.share(
+              shareThenMaybeAskForReview(
                 ShareParams(
                   text: text,
                   subject: subject,

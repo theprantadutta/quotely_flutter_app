@@ -12,7 +12,6 @@ import '../../components/ask_sheet.dart';
 import '../../components/home_screen/ios_update_banner.dart';
 import '../../components/notification_trim_sheet.dart';
 import '../../components/quote_widget_intro.dart';
-import '../../components/review_prompt.dart';
 import '../../components/starter_path_card.dart';
 import '../../components/thread/thread.dart';
 import '../../components/settings_button.dart';
@@ -124,16 +123,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ref.read(fetchTodayQuoteOfTheDayProvider).hasValue;
 
   /// The one-time sheets, one after another and never stacked: the widget
-  /// introduction; else the notification trim (existing installs); and,
-  /// unless the trim was just shown, "Enjoying Quotely?" once it's due.
+  /// introduction; else the notification trim (existing installs). The
+  /// review request follows positive moments instead (see ReviewPrompt).
   Future<void> _quietMoments() async {
     final introShown = await maybeShowQuoteWidgetIntro(context);
     if (!mounted) return;
-    final trimShown =
-        !introShown &&
-        await maybeOfferNotificationTrim(context, isCalm: _isCalm);
-    if (!mounted || trimShown) return;
-    await ReviewPrompt.maybeShow(context, isCalm: _isCalm);
+    if (!introShown) {
+      await maybeOfferNotificationTrim(context, isCalm: _isCalm);
+    }
   }
 
   @override
