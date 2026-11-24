@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/shared_preference_keys.dart';
 import 'app_analytics.dart';
+import 'first_run_cards.dart';
 import 'install_cohort.dart';
 
 /// One step of the starter path, in day order.
@@ -140,6 +141,11 @@ class StarterPath extends ChangeNotifier {
     if (!_active) return;
     _done = {..._done, step: _today};
     logAppEvent('starter_step_done', {'step': step.wire, 'day': day});
+    logOnboardingCardAction(
+      OnboardingCard.starter,
+      OnboardingCardAction.accept,
+      {'step': step.wire, 'day': day},
+    );
     if (allDone) _finished = true;
     await _save();
     notifyListeners();
@@ -154,6 +160,11 @@ class StarterPath extends ChangeNotifier {
       'day': day,
       'done': isDone(step).toString(),
     });
+    logOnboardingCardAction(
+      OnboardingCard.starter,
+      OnboardingCardAction.dismiss,
+      {'step': step.wire, 'day': day},
+    );
     await _save();
     notifyListeners();
   }

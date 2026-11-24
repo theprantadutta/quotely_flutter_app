@@ -162,3 +162,17 @@ const kStarterPathKey = 'starter-path';
 const kRetractionsKey = 'retractions:v1';
 
 const kNotificationTrimShownKey = 'notification-trim-shown';
+
+/// Which first-run flow this install got, decided once on its first launch
+/// of a build that has the content-first flow: 'content_first' (a fresh
+/// install: straight to Today, setup as cards later) or 'legacy' (it had
+/// already been through, or started, the old onboarding pages). Also sent to
+/// analytics as the `first_run_flow` user property. See FirstRun.
+const kFirstRunFlowKey = 'first-run-flow';
+
+/// Content-first installs: the setup cards on Today and the day-0 counts
+/// (JSON). See FirstRunCards.
+const kFirstRunCardsKey = 'first-run-cards';
+
+/// Set once `first_content_shown` has been logged for this install.
+const kFirstContentLoggedKey = 'first-content-logged';

@@ -108,6 +108,21 @@ class LocalFirst {
     );
   }
 
+  /// Whether [get] would answer [url] from its saved copy right now,
+  /// without waiting for the backend. Never throws.
+  static Future<bool> hasCopy(
+    String url, {
+    bool todayOnly = false,
+    Set<String> ignoreParams = const {'seed'},
+  }) async {
+    try {
+      return await _read(_keyFor(url, ignoreParams), todayOnly: todayOnly) !=
+          null;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static String _keyFor(String url, Set<String> ignoreParams) {
     final uri = Uri.parse(url);
     final params = Map.of(uri.queryParameters)

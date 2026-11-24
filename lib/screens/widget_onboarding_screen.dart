@@ -25,7 +25,15 @@ class WidgetOnboardingScreen extends StatefulWidget {
   final Future<void> Function(BuildContext context, QuotelyWidgetKind kind)?
   onAdd;
 
-  const WidgetOnboardingScreen({super.key, this.onAdd});
+  /// Opened from Today's widget card rather than as onboarding's last
+  /// step: no step count, and it pops back to Today when done.
+  final bool standalone;
+
+  const WidgetOnboardingScreen({
+    super.key,
+    this.onAdd,
+    this.standalone = false,
+  });
 
   /// Whether the notifications step should continue here rather than to
   /// Today: the widgets exist, and the introduction hasn't been shown.
@@ -49,6 +57,7 @@ class _WidgetOnboardingScreenState extends State<WidgetOnboardingScreen> {
     logAppEvent('onboarding_widget_answer', {
       'answer': add ? 'add' : 'skip',
       if (add) 'kind': _kind.name,
+      if (widget.standalone) 'from': 'card',
     });
     if (add && mounted) {
       final onAdd = widget.onAdd;
@@ -57,7 +66,7 @@ class _WidgetOnboardingScreenState extends State<WidgetOnboardingScreen> {
           : await addQuoteWidget(context, kind: _kind, source: 'onboarding');
     }
     if (!mounted) return;
-    context.go(Routes.today);
+    widget.standalone ? context.pop() : context.go(Routes.today);
   }
 
   @override
@@ -75,13 +84,14 @@ class _WidgetOnboardingScreenState extends State<WidgetOnboardingScreen> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
                     children: [
-                      Text(
-                        'Step $steps of $steps',
-                        style: context.qt.label.copyWith(
-                          color: t.accInk,
-                          fontWeight: FontWeight.w600,
+                      if (!widget.standalone)
+                        Text(
+                          'Step $steps of $steps',
+                          style: context.qt.label.copyWith(
+                            color: t.accInk,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
                       const SizedBox(height: 6),
                       Semantics(
                         header: true,

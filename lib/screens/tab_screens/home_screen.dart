@@ -12,7 +12,7 @@ import '../../components/ask_sheet.dart';
 import '../../components/home_screen/ios_update_banner.dart';
 import '../../components/notification_trim_sheet.dart';
 import '../../components/quote_widget_intro.dart';
-import '../../components/starter_path_card.dart';
+import '../../components/onboarding_card_slot.dart';
 import '../../components/thread/thread.dart';
 import '../../components/settings_button.dart';
 import '../../constants/selectors.dart';
@@ -28,6 +28,7 @@ import '../../riverpods/daily_inspiration_provider.dart';
 import '../../riverpods/motivation_monday_provider.dart';
 import '../../riverpods/scene_providers.dart';
 import '../../riverpods/today_fact_of_the_day_provider.dart';
+import '../../riverpods/today_opening_provider.dart';
 import '../../riverpods/today_quote_of_the_day_provider.dart';
 import '../../riverpods/weird_fact_wednesday_provider.dart';
 import '../../service_locator/init_service_locators.dart';
@@ -36,6 +37,7 @@ import '../../services/library_sync.dart';
 import '../../services/drift_fact_service.dart';
 import '../../services/drift_quote_service.dart';
 import '../../services/drift_scene_service.dart';
+import '../../services/first_run.dart';
 import '../../state_providers/favorite_fact_ids.dart';
 import '../../state_providers/favorite_quote_ids.dart';
 import '../../state_providers/scene_state.dart';
@@ -351,8 +353,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
 
     final t = context.q;
-    final today = _todaySpots();
-    final qotdLoading = ref.watch(fetchTodayQuoteOfTheDayProvider).isLoading;
+    // Content first: hold the skeleton (at most FirstQuote.grace) until
+    // it's settled what the first line is, so it doesn't move once shown.
+    final openingPending =
+        FirstRun.isContentFirst && ref.watch(todayOpeningProvider).isLoading;
+    final today = openingPending ? <_Spot>[] : _todaySpots();
+    final qotdLoading =
+        ref.watch(fetchTodayQuoteOfTheDayProvider).isLoading || openingPending;
     final feed = _feed();
 
     // Today: the deliveries, then the wrap-up screen.
@@ -394,7 +401,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                       ),
                     const IosUpdateBanner(),
-                    if (_tab == _Tab.today) const StarterPathCard(),
+                    if (_tab == _Tab.today) const OnboardingCardSlot(),
                     Expanded(
                       child: Padding(
                         padding: EdgeInsets.only(bottom: navInset),
@@ -431,6 +438,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildToday(List<_Spot> today, bool loading) {
     if (today.isEmpty && loading) {
       return const SpotlightSkeleton();
+    }
+    if (today.isNotEmpty && FirstRun.isContentFirst) {
+      FirstContent.reportAfterFrame(
+        ref.read(todayOpeningProvider).value?.source ?? ContentSource.network,
+      );
     }
     return PageView.builder(
       controller: _todayPager,
@@ -528,6 +540,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final now = DateTime.now();
     final weekday = now.weekday;
     final spots = <_Spot>[];
+
+    // Content first: a line from the library when today's quote didn't
+    // come in time (offline, slow network). Today's quote follows it.
+    final fallback = FirstRun.isContentFirst
+        ? ref.watch(todayOpeningProvider).value?.fallback
+        : null;
+    if (fallback != null) {
+      spots.add(_Spot(ThreadMessage.fromQuote(fallback), 'From the library'));
+    }
 
     final qotd = ref.watch(fetchTodayQuoteOfTheDayProvider).value;
     if (qotd != null) {

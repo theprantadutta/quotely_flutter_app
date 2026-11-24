@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../navigation/routes.dart';
+import '../services/first_run_cards.dart';
 import '../services/starter_path.dart';
 import 'thread/thread.dart';
 
@@ -41,6 +42,9 @@ class StarterPathCard extends StatelessWidget {
 
   const StarterPathCard({super.key, this.path, this.onAction});
 
+  /// Steps whose `onboarding_card_shown` this run has logged.
+  static final Set<StarterStep> _shown = {};
+
   @override
   Widget build(BuildContext context) {
     final starter = path ?? StarterPath.instance;
@@ -48,6 +52,12 @@ class StarterPathCard extends StatelessWidget {
       listenable: starter,
       builder: (context, _) {
         final step = starter.visibleStep;
+        if (step != null && _shown.add(step)) {
+          logOnboardingCardShown(OnboardingCard.starter, {
+            'step': step.wire,
+            'day': starter.day,
+          });
+        }
         return AnimatedSize(
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOut,
