@@ -176,3 +176,25 @@ const kFirstRunCardsKey = 'first-run-cards';
 
 /// Set once `first_content_shown` has been logged for this install.
 const kFirstContentLoggedKey = 'first-content-logged';
+
+/// Quote of the day, delivered as a notification scheduled on the device:
+/// the local time of day in minutes after midnight (default 8:00), and when
+/// the coming days were last scheduled (ISO 8601). See DailyQuote.
+const kDailyQuoteMinutesKey = 'daily-quote-minutes';
+const kDailyQuoteScheduledAtKey = 'daily-quote-scheduled-at';
+
+/// Set once the one-time move of untouched installs to the calm defaults has
+/// run, whatever it changed. See CalmMigration.
+const kCalmMigrationDoneKey = 'notification-calm-migrated';
+
+/// Set while Settings → Notifications shows the one-line "we trimmed your
+/// notifications" note: until it is dismissed or a kind is changed there.
+const kCalmMigrationNoteKey = 'notification-calm-note';
+
+/// Ignored-push backoff: pushes that arrived while the app stayed closed
+/// since it was last opened, when it was last opened (ISO 8601), and the
+/// kinds the backoff switched off (present only while it is in effect).
+/// See PushBackoff.
+const kPushIgnoredCountKey = 'push-ignored-count';
+const kLastAppOpenKey = 'last-app-open';
+const kPushBackoffKindsKey = 'push-backoff-kinds';

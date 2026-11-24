@@ -57,8 +57,8 @@ void main() {
   group('new installs start calm', () {
     setUp(() => SharedPreferences.setMockInitialValues({}));
 
-    test('only Quote of the day is on (and People you follow, which only '
-        'reaches followers); the decision is stored', () async {
+    test('only Quote of the day is on (and the followed people and titles '
+        'kinds, which only reach followers); the decision is stored', () async {
       await NotificationService.resolveDefaults();
       final prefs = await SharedPreferences.getInstance();
 
@@ -68,7 +68,8 @@ void main() {
         expect(
           NotificationService.isEnabled(prefs, t.prefKey),
           t.prefKey == kNotificationQuoteOfTheDay ||
-              t.prefKey == kNotificationFollowedPeople,
+              t.prefKey == kNotificationFollowedPeople ||
+              t.prefKey == kNotificationFollowedTitles,
           reason: t.title,
         );
       }
@@ -96,7 +97,7 @@ void main() {
         expect(topics.unsubscribed, isEmpty);
         expect(prefs.getBool(kNotificationQuoteOfTheDay), isTrue);
         expect(prefs.getBool(kNotificationDailyInspiration), isFalse);
-        expect(prefs.getBool(kNotificationFollowedTitles), isFalse);
+        expect(prefs.getBool(kNotificationFollowedTitles), isTrue);
         expect(prefs.getBool(kNotificationEnabled), isTrue);
       },
     );

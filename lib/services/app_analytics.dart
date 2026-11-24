@@ -22,6 +22,20 @@ void logAppEvent(String name, [Map<String, Object> params = const {}]) {
   }
 }
 
+/// Sets an analytics user property through the FirebaseAnalytics registered
+/// in getIt. Never throws and never waits, like [logAppEvent].
+void setAppUserProperty(String name, String? value) {
+  try {
+    if (!getIt.isRegistered<FirebaseAnalytics>()) return;
+    getIt
+        .get<FirebaseAnalytics>()
+        .setUserProperty(name: name, value: value)
+        .catchError((Object e) => debugPrint('User property $name failed: $e'));
+  } catch (e) {
+    debugPrint('User property $name failed: $e');
+  }
+}
+
 /// One analytics event, as the app saw it.
 typedef AppEvent = ({String name, Map<String, Object> params});
 
