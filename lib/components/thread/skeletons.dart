@@ -398,8 +398,11 @@ class DetailSkeleton extends StatelessWidget {
         ),
       ],
     );
+    // Taller than a short viewport (a phone with the keyboard still up as
+    // the page opens): scroll-clip rather than overflow.
     return Shimmer(
-      child: Padding(
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

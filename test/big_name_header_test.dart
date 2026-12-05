@@ -83,4 +83,28 @@ void main() {
     expect(tester.widget<Text>(find.text('20 QUOTES')).style!.color, q.mute);
     expect(tester.widget<Text>(find.text('Wiki')).style!.color, q.accInk);
   });
+
+  for (final poster in [true, false]) {
+    testWidgets('loading skeleton fits a short viewport (poster: $poster)', (
+      tester,
+    ) async {
+      // A phone with the keyboard still up as the page opens.
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildQuotelyTheme(Brightness.light, const AppearanceSettings()),
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 360,
+                height: 300,
+                child: DetailSkeleton(poster: poster),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
