@@ -43,7 +43,7 @@ class QuoteCard extends ConsumerWidget {
               if (eyebrow != null) ...[
                 Text(
                   eyebrow!.toUpperCase(),
-                  style: context.qt.overline.copyWith(color: t.accInk),
+                  style: context.qt.overline,
                 ),
                 const SizedBox(height: 14),
               ],

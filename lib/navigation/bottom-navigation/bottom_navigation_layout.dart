@@ -161,7 +161,7 @@ class ThreadBottomNav extends StatelessWidget {
                           bottom: 2,
                           child: DecoratedBox(
                             decoration: BoxDecoration(
-                              color: t.acc,
+                              color: t.ink,
                               shape: BoxShape.circle,
                             ),
                           ),

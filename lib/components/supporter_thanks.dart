@@ -131,7 +131,7 @@ class SupporterLetter extends StatelessWidget {
             child: Text(
               supporterEyebrow(since).toUpperCase(),
               textAlign: TextAlign.center,
-              style: qt.overline.copyWith(color: t.acc),
+              style: qt.overline,
             ),
           ),
         ),
@@ -214,7 +214,7 @@ class _KeptLine extends StatelessWidget {
           Container(
             width: 6,
             height: 6,
-            decoration: BoxDecoration(color: t.acc, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: t.ink, shape: BoxShape.circle),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -241,7 +241,7 @@ class _GenerosityQuote extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.only(left: 16),
         decoration: BoxDecoration(
-          border: Border(left: BorderSide(color: t.acc, width: 2)),
+          border: Border(left: BorderSide(color: t.ink, width: 2)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -325,7 +325,7 @@ class _ThankYouMoment extends StatelessWidget {
                           step(
                             Text(
                               restored ? 'WELCOME BACK' : 'FROM THE MAKER',
-                              style: qt.overline.copyWith(color: t.acc),
+                              style: qt.overline,
                             ),
                           ),
                           const SizedBox(height: 16),

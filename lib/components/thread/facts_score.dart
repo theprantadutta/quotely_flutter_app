@@ -51,7 +51,7 @@ class FactsScoreDots extends StatelessWidget {
                 color: i >= results.length
                     ? Colors.transparent
                     : results[i]
-                    ? t.acc
+                    ? t.ink
                     : t.mute.withValues(alpha: 0.32),
                 border: i >= results.length
                     ? Border.all(color: t.line, width: 1.5)
@@ -132,7 +132,7 @@ class FactsResultCard extends StatelessWidget {
                   const SizedBox(height: 26),
                   FactsScoreDots(results: round.results, size: 14, gap: 9),
                   const SizedBox(height: 26),
-                  Container(width: 28, height: 2, color: t.acc),
+                  Container(width: 28, height: 2, color: t.ink),
                   const SizedBox(height: 12),
                   Text(
                     [?streakLabel, ?bestLine].join(' · '),
@@ -240,7 +240,7 @@ class FactsScoreShareCard extends StatelessWidget {
                     const SizedBox(height: 22),
                     FactsScoreDots(results: results, size: 18, gap: 10),
                     const SizedBox(height: 26),
-                    Container(width: 28, height: 2, color: t.acc),
+                    Container(width: 28, height: 2, color: t.ink),
                     const SizedBox(height: 12),
                     Text(
                       streakLabel ?? 'Played today',

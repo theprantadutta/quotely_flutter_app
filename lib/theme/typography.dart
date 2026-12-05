@@ -159,7 +159,7 @@ class QuotelyText extends ThemeExtension<QuotelyText> {
       overline: _ui(10.5, FontWeight.w500, t.mute,
           em: 0.14, height: 1.2, family: kFontMono),
       caption: _ui(11.5, FontWeight.w400, t.mute),
-      badge: _ui(9.5, FontWeight.w600, t.accInk,
+      badge: _ui(9.5, FontWeight.w600, t.ink,
           em: 0.08, height: 1, family: kFontMono),
       button: _ui(15, FontWeight.w600, t.onAcc, height: 1),
       buttonSecondary: _ui(15, FontWeight.w600, t.ink, height: 1),

@@ -149,7 +149,7 @@ ThemeData buildQuotelyTheme(Brightness brightness, AppearanceSettings s) {
       selectionHandleColor: t.acc,
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
-      color: t.acc,
+      color: t.ink,
       linearTrackColor: t.line,
       circularTrackColor: t.line,
     ),

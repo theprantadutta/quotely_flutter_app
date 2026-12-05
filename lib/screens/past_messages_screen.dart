@@ -337,7 +337,7 @@ class _ArchiveRow extends ConsumerWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: highlighted ? t.acc : t.line,
+                    color: highlighted ? t.ink : t.line,
                     width: highlighted ? 2 : 1,
                   ),
                 ),

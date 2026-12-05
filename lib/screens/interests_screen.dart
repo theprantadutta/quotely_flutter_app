@@ -205,7 +205,6 @@ class _InterestsScreenState extends ConsumerState<InterestsScreen> {
                         Text(
                           'Step 2 of ${onboardingStepCount()}',
                           style: context.qt.label.copyWith(
-                            color: t.accInk,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

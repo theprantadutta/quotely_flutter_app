@@ -97,13 +97,15 @@ class SoftPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.q;
+    // The accent means "tap this": a label you can't tap stays muted.
+    final color = onTap == null ? t.mute : t.accInk;
     final pill = Padding(
       padding: padding,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: fontSize + 3, color: t.accInk),
+            Icon(icon, size: fontSize + 3, color: color),
             const SizedBox(width: 5),
           ],
           Text(
@@ -111,7 +113,7 @@ class SoftPill extends StatelessWidget {
             maxLines: 1,
             style: context.qt.overline.copyWith(
               fontSize: fontSize,
-              color: t.accInk,
+              color: color,
               letterSpacing: fontSize * 0.12,
             ),
           ),

@@ -224,7 +224,7 @@ class _Dot extends StatelessWidget {
       StreakDay.done => Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(color: t.acc, shape: BoxShape.circle),
+        decoration: BoxDecoration(color: t.ink, shape: BoxShape.circle),
       ),
       StreakDay.today => CustomPaint(
         size: const Size.square(size),

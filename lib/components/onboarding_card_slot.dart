@@ -129,7 +129,7 @@ class _SetupCard extends StatelessWidget {
                     'GETTING STARTED',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: qt.overline.copyWith(color: t.accInk),
+                    style: qt.overline,
                   ),
                   const SizedBox(height: 6),
                   Text(copy.title, style: qt.rowTitle.copyWith(color: t.ink)),

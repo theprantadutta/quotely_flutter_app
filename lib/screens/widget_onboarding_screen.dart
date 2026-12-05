@@ -88,7 +88,6 @@ class _WidgetOnboardingScreenState extends State<WidgetOnboardingScreen> {
                         Text(
                           'Step $steps of $steps',
                           style: context.qt.label.copyWith(
-                            color: t.accInk,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

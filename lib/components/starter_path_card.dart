@@ -130,7 +130,7 @@ class _Card extends StatelessWidget {
                           'DAY ${step.index + 1} OF $total · GETTING STARTED',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: qt.overline.copyWith(color: t.accInk),
+                          style: qt.overline,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -143,7 +143,7 @@ class _Card extends StatelessWidget {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: path.isDone(s)
-                                  ? t.acc
+                                  ? t.ink
                                   : t.ink.withValues(alpha: 0.16),
                             ),
                           ),
@@ -159,7 +159,7 @@ class _Card extends StatelessWidget {
                           Icon(
                             Icons.check_circle_rounded,
                             size: 18,
-                            color: t.acc,
+                            color: t.ink,
                           ),
                           const SizedBox(width: 6),
                         ],

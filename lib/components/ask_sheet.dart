@@ -120,7 +120,7 @@ class _AskSheetState extends State<AskSheet> {
           else ...[
             Text(
               _prompt!.toUpperCase(),
-              style: context.qt.overline.copyWith(color: t.accInk),
+              style: context.qt.overline,
             ),
             const SizedBox(height: 14),
             if (_answers == null)

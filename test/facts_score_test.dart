@@ -100,7 +100,7 @@ void main() {
       expect(texts, hasLength(5));
     });
 
-    testWidgets('right dots take the accent, wrong ones a muted tone', (
+    testWidgets('right dots are ink, wrong ones a muted tone', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -110,15 +110,15 @@ void main() {
         ),
       );
       final ctx = tester.element(find.byType(FactsScoreShareCard));
-      final acc = ctx.q.acc;
+      final ink = ctx.q.ink;
       final colors = _dots(
         tester,
       ).map((c) => (c.decoration! as BoxDecoration).color).toList();
       for (var i = 0; i < kFactsPerDay; i++) {
         if (_eight[i]) {
-          expect(colors[i], acc);
+          expect(colors[i], ink);
         } else {
-          expect(colors[i], isNot(acc));
+          expect(colors[i], isNot(ink));
         }
       }
     });

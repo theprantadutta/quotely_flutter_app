@@ -124,7 +124,6 @@ class _NotificationsOnboardingScreenState
 
   @override
   Widget build(BuildContext context) {
-    final t = context.q;
     final types = kNotificationTypes.where((t) => t.inPrimer).toList();
     return PageBackdrop(
       child: Scaffold(
@@ -141,7 +140,6 @@ class _NotificationsOnboardingScreenState
                         Text(
                           'Step 3 of ${onboardingStepCount()}',
                           style: context.qt.label.copyWith(
-                            color: t.accInk,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

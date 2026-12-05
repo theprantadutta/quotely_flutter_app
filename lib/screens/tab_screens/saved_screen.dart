@@ -515,7 +515,11 @@ class _SavedCard extends ConsumerWidget {
                                   (retraction.replacementId != null
                                       ? ' Tap for a verified one.'
                                       : ''),
-                              style: context.qt.label.copyWith(color: t.accInk),
+                              style: context.qt.label.copyWith(
+                                color: retraction.replacementId != null
+                                    ? t.accInk
+                                    : t.mute,
+                              ),
                             ),
                           ),
                         if (tags.isNotEmpty)
@@ -524,7 +528,7 @@ class _SavedCard extends ConsumerWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             semanticsLabel: 'In ${tags.join(', ')}',
-                            style: context.qt.label.copyWith(color: t.accInk),
+                            style: context.qt.label,
                           ),
                       ],
                     ),

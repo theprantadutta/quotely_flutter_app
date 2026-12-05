@@ -347,7 +347,7 @@ class _ChoiceTile extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: selected ? t.acc : Colors.transparent,
+                  color: selected ? t.ink : Colors.transparent,
                   width: 2,
                 ),
               ),

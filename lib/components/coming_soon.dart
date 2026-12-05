@@ -145,7 +145,6 @@ class ComingSoonCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: context.qt.overline.copyWith(
                   fontSize: 10,
-                  color: t.accInk,
                   letterSpacing: 1.2,
                 ),
               ),
