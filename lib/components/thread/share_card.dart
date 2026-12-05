@@ -225,6 +225,25 @@ class ShareCard extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               ShareCardBackground(backdrop: backdrop, poster: poster, day: day),
+              // Back plane: an oversized opening quote mark the line sits
+              // over. Faint ink, never the accent (nothing here is tappable).
+              if (m.kind != MessageKind.fact)
+                Positioned(
+                  top: 30,
+                  left: 14,
+                  child: ExcludeSemantics(
+                    child: Text(
+                      '“',
+                      textScaler: TextScaler.noScaling,
+                      style: TextStyle(
+                        fontFamily: kFontSerif,
+                        fontSize: 340,
+                        height: 1,
+                        color: t.ink.withValues(alpha: 0.08),
+                      ),
+                    ),
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(30, 34, 30, 26),
                 child: Column(
@@ -239,7 +258,7 @@ class ShareCard extends StatelessWidget {
                     const SizedBox(height: 18),
                     Expanded(child: _FittedLine(text: m.text)),
                     const SizedBox(height: 20),
-                    Container(width: 28, height: 2, color: t.acc),
+                    Container(width: 28, height: 2, color: t.ink),
                     const SizedBox(height: 12),
                     if (name.isNotEmpty)
                       Text(
