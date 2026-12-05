@@ -99,8 +99,7 @@ class _ConsentSheetState extends State<_ConsentSheet> {
       text: text,
       style: qt.body.copyWith(
         color: t.accInk,
-        fontWeight: FontWeight.w600,
-        decoration: TextDecoration.underline,
+        fontWeight: FontWeight.w700,
       ),
       recognizer: TapGestureRecognizer()
         ..onTap = () => showLegalSheet(context, title: title, file: file),
