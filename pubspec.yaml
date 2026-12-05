@@ -3,7 +3,7 @@ description: "Quotely: wisdom, one message at a time."
 
 publish_to: 'none' 
 
-version: 3.5.3+31
+version: 3.5.4+32
 
 environment:
   sdk: ^3.8.0
