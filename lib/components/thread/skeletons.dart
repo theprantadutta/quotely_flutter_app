@@ -372,53 +372,32 @@ class DetailSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final header = poster
-        ? const Row(
+    // The BigNameHeader shape: picture top right, the name large under it.
+    final header = Stack(
+      children: [
+        Align(
+          alignment: Alignment.topRight,
+          child: SkeletonBox(
+            width: 160,
+            height: poster ? 240 : 200,
+            radius: 18,
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.only(top: poster ? 150 : 120),
+          child: const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SkeletonBox(width: 104, height: 150, radius: 14),
-              SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(height: 4),
-                    SkeletonBox(width: 60, height: 10, radius: 4),
-                    SizedBox(height: 12),
-                    SkeletonBox(width: 180, height: 30, radius: 8),
-                    SizedBox(height: 10),
-                    SkeletonBox(width: 130, height: 12, radius: 5),
-                    SizedBox(height: 18),
-                    Row(
-                      children: [
-                        SkeletonBox(width: 86, height: 36, radius: 18),
-                        SizedBox(width: 8),
-                        SkeletonBox(width: 86, height: 36, radius: 18),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+              SkeletonBox(width: 260, height: 64, radius: 10),
+              SizedBox(height: 14),
+              SkeletonBox(width: 180, height: 10, radius: 4),
+              SizedBox(height: 20),
+              SkeletonBox(width: 96, height: 40, radius: 20),
             ],
-          )
-        : const Column(
-            children: [
-              SkeletonCircle(size: 104),
-              SizedBox(height: 16),
-              SkeletonBox(width: 170, height: 30, radius: 8),
-              SizedBox(height: 10),
-              SkeletonBox(width: 110, height: 12, radius: 5),
-              SizedBox(height: 18),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SkeletonBox(width: 86, height: 36, radius: 18),
-                  SizedBox(width: 8),
-                  SkeletonBox(width: 86, height: 36, radius: 18),
-                ],
-              ),
-            ],
-          );
+          ),
+        ),
+      ],
+    );
     return Shimmer(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),

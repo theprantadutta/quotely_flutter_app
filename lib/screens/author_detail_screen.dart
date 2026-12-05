@@ -282,181 +282,48 @@ class _Profile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.q;
     final following = ref.watch(
       followedAuthorsProvider.select((s) => s.contains(author.slug)),
     );
-    final lifespan = AuthorLifespan.of(author);
-    Widget pill(
-      String text, {
-      bool filled = false,
-      VoidCallback? onTap,
-      IconData? icon,
-    }) {
-      final child = Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-        decoration: BoxDecoration(
-          color: filled ? t.ink : null,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: filled ? t.ink : t.line),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              text,
-              style: context.qt.chip.copyWith(
-                fontWeight: FontWeight.w600,
-                color: filled ? t.bg : t.ink,
-              ),
-            ),
-            if (icon != null) ...[
-              const SizedBox(width: 4),
-              Icon(icon, size: 14, color: filled ? t.bg : t.ink),
-            ],
-          ],
-        ),
-      );
-      return onTap == null
-          ? child
-          : Semantics(
-              button: true,
-              label: text,
-              excludeSemantics: true,
-              child: Pressable(onTap: onTap, child: child),
-            );
-    }
-
+    // Some descriptions already carry the years: "English trader (1660-1731)".
+    final lifespan = AuthorLifespan.parse(author.description) != null
+        ? null
+        : AuthorLifespan.of(author);
     final link = author.link.trim();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-      child: Column(
-        children: [
-          QAvatar(
-            name: author.name,
-            imageUrl: author.imageUrl,
-            size: 88,
-            heroTag: author.slug,
+    return BigNameHeader(
+      name: author.name,
+      imageUrl: author.imageUrl,
+      heroTag: author.slug,
+      caption: [
+        if (author.description.isNotEmpty) author.description,
+        ?lifespan,
+      ].join(' · '),
+      actions: [
+        InkPill(
+          label: following ? '✓ Following' : 'Follow',
+          filled: !following,
+          toggled: following,
+          onTap: () {
+            HapticFeedback.lightImpact();
+            ref.read(followedAuthorsProvider.notifier).toggle(author.slug);
+          },
+        ),
+        HeaderFact(
+          author.quoteCount == 1 ? '1 quote' : '${author.quoteCount} quotes',
+        ),
+        if (link.isNotEmpty)
+          HeaderLink(
+            label: 'Wiki',
+            icon: Icons.north_east_rounded,
+            onTap: () async {
+              final uri = Uri.tryParse(link);
+              if (uri != null) {
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              }
+            },
           ),
-          const SizedBox(height: 14),
-          Semantics(
-            header: true,
-            child: Text(
-              author.name,
-              textAlign: TextAlign.center,
-              style: context.qt.titlePush,
-            ),
-          ),
-          if (author.description.isNotEmpty || lifespan != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              [
-                if (author.description.isNotEmpty) author.description,
-                ?lifespan,
-              ].join(' · '),
-              textAlign: TextAlign.center,
-              style: context.qt.meta,
-            ),
-          ],
-          const SizedBox(height: 14),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              Semantics(
-                toggled: following,
-                child: pill(
-                  following ? '✓ Following' : 'Follow',
-                  filled: !following,
-                  onTap: () {
-                    HapticFeedback.lightImpact();
-                    ref
-                        .read(followedAuthorsProvider.notifier)
-                        .toggle(author.slug);
-                  },
-                ),
-              ),
-              pill(
-                author.quoteCount == 1
-                    ? '1 quote'
-                    : '${author.quoteCount} quotes',
-              ),
-              if (link.isNotEmpty)
-                pill(
-                  'Wiki',
-                  icon: Icons.north_east_rounded,
-                  onTap: () async {
-                    final uri = Uri.tryParse(link);
-                    if (uri != null) {
-                      await launchUrl(
-                        uri,
-                        mode: LaunchMode.externalApplication,
-                      );
-                    }
-                  },
-                ),
-            ],
-          ),
-          if (author.bio.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            _Bio(text: author.bio),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// A short biography: four lines, then "More" if there is more.
-class _Bio extends StatefulWidget {
-  final String text;
-  const _Bio({required this.text});
-
-  @override
-  State<_Bio> createState() => _BioState();
-}
-
-class _BioState extends State<_Bio> {
-  static const _lines = 4;
-  bool _open = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = context.qt.body.copyWith(height: 1.5);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final painter = TextPainter(
-          text: TextSpan(text: widget.text, style: style),
-          maxLines: _lines,
-          textAlign: TextAlign.center,
-          textDirection: Directionality.of(context),
-          textScaler: MediaQuery.textScalerOf(context),
-        )..layout(maxWidth: constraints.maxWidth);
-        final long = painter.didExceedMaxLines;
-        painter.dispose();
-        return Column(
-          children: [
-            AnimatedSize(
-              duration: const Duration(milliseconds: 200),
-              alignment: Alignment.topCenter,
-              child: Text(
-                widget.text,
-                textAlign: TextAlign.center,
-                maxLines: _open ? null : _lines,
-                overflow: _open ? null : TextOverflow.ellipsis,
-                style: style,
-              ),
-            ),
-            if (long)
-              QTextButton(
-                label: _open ? 'Less' : 'More',
-                color: context.q.accInk,
-                onPressed: () => setState(() => _open = !_open),
-              ),
-          ],
-        );
-      },
+      ],
+      about: author.bio,
     );
   }
 }

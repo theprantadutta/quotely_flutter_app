@@ -2,6 +2,7 @@
 library;
 
 export '../../theme/app_theme.dart';
+export 'big_name_header.dart';
 export 'composer.dart';
 export 'message_actions.dart';
 export 'message_bubble.dart';

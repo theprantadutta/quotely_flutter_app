@@ -321,7 +321,7 @@ class _TitleDetailScreenState extends ConsumerState<TitleDetailScreen> {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(25),
                           border: Border.all(
-                            color: _highlight ? t.acc : Colors.transparent,
+                            color: _highlight ? t.ink : Colors.transparent,
                             width: 2,
                           ),
                         ),
@@ -381,7 +381,6 @@ class _Hero extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.q;
     final following = ref.watch(
       followedTitlesProvider.select((m) => m.containsKey(title.id)),
     );
@@ -390,98 +389,28 @@ class _Hero extends ConsumerWidget {
       ?title.primaryGenre,
     ].where((s) => s.isNotEmpty).join(' · ');
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              QPoster(url: title.posterUrl, width: 92, height: 132, radius: 14),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SoftPill(title.type.label, fontSize: 12),
-                    const SizedBox(height: 10),
-                    Semantics(
-                      header: true,
-                      child: Text(title.name, style: context.qt.titleDetail),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      meta,
-                      style: context.qt.label.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        Semantics(
-                          button: true,
-                          toggled: following,
-                          label: following ? 'Following' : 'Follow',
-                          excludeSemantics: true,
-                          child: Pressable(
-                            onTap: () {
-                              HapticFeedback.lightImpact();
-                              ref
-                                  .read(followedTitlesProvider.notifier)
-                                  .toggle(title);
-                            },
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 180),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 9,
-                              ),
-                              decoration: BoxDecoration(
-                                color: following ? null : t.ink,
-                                borderRadius: BorderRadius.circular(999),
-                                border: Border.all(color: t.ink),
-                              ),
-                              child: Text(
-                                following ? '✓ Following' : 'Follow',
-                                style: context.qt.chip.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: following ? t.ink : t.bg,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 9,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: t.line),
-                          ),
-                          child: Text(
-                            '${title.quoteCount} quotes',
-                            style: context.qt.chip.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
+      padding: const EdgeInsets.only(top: 4),
+      child: BigNameHeader(
+        name: title.name,
+        imageUrl: title.posterUrl,
+        imageAspect: 2 / 3,
+        overline: title.type.label,
+        caption: meta,
+        actions: [
+          InkPill(
+            label: following ? '✓ Following' : 'Follow',
+            filled: !following,
+            toggled: following,
+            onTap: () {
+              HapticFeedback.lightImpact();
+              ref.read(followedTitlesProvider.notifier).toggle(title);
+            },
           ),
-          if (title.description.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            Text(title.description, style: context.qt.body),
-          ],
+          HeaderFact(
+            title.quoteCount == 1 ? '1 quote' : '${title.quoteCount} quotes',
+          ),
         ],
+        about: title.description,
       ),
     );
   }
@@ -528,7 +457,7 @@ class _Characters extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: isSelected ? t.acc : Colors.transparent,
+                          color: isSelected ? t.ink : Colors.transparent,
                           width: 2,
                         ),
                       ),
@@ -546,7 +475,7 @@ class _Characters extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: context.qt.caption.copyWith(
                         fontWeight: FontWeight.w600,
-                        color: isSelected ? t.accInk : t.ink,
+                        color: t.ink,
                       ),
                     ),
                   ],

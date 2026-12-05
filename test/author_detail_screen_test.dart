@@ -148,8 +148,8 @@ void main() {
     await tester.pumpWidget(_app());
     await _settle(tester);
 
-    expect(find.text('Stoic philosopher · c. 4 BC – AD 65'), findsOneWidget);
-    expect(find.text('8 quotes'), findsOneWidget);
+    expect(find.text('STOIC PHILOSOPHER · C. 4 BC – AD 65'), findsOneWidget);
+    expect(find.text('8 QUOTES'), findsOneWidget);
     expect(find.text('More'), findsOneWidget);
 
     expect(find.text('MOST LOVED'), findsOneWidget);
