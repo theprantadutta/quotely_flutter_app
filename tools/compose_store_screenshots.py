@@ -58,9 +58,19 @@ def rounded(im, radius):
     return out
 
 
+def clean_status_bar(shot):
+    """Cover the device status bar (clock, USB, battery) with the pixel row
+    just under it, stretched up: the page background is a soft blur, so a
+    single row extends it cleanly."""
+    bar = round(shot.height * 0.041)  # 96px on a 2340px capture
+    row = shot.crop((0, bar + 1, shot.width, bar + 2))
+    shot.paste(row.resize((shot.width, bar + 1)), (0, 0))
+    return shot
+
+
 def phone(shot_path, width):
     """The capture in a thin ink bezel with rounded corners."""
-    shot = Image.open(shot_path).convert("RGB")
+    shot = clean_status_bar(Image.open(shot_path).convert("RGB"))
     scale = width / shot.width
     shot = shot.resize((width, round(shot.height * scale)), Image.LANCZOS)
     bezel = 16
