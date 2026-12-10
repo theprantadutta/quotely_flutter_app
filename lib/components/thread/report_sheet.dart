@@ -9,11 +9,118 @@ import 'q_pills.dart';
 import 'q_sheet.dart';
 import 'thread_message.dart';
 
-Future<void> showReportSheet(BuildContext context, ThreadMessage message) {
+Future<void> showReportSheet(BuildContext context, ThreadMessage message) =>
+    showReportSheetFor(context, ReportTarget.message(message));
+
+/// The report sheet for anything [target] describes (a line, a series
+/// entry…).
+Future<void> showReportSheetFor(BuildContext context, ReportTarget target) {
   final screen = currentScreen(context);
   return showQSheet(
     context,
-    builder: (_) => ReportSheet(message: message, screen: screen),
+    builder: (_) => ReportSheet(target: target, screen: screen),
+  );
+}
+
+const _other = 'Something else';
+
+/// What a report is about: the backend's content type and id, the reasons
+/// offered, and how the item is shown at the top of the sheet.
+class ReportTarget {
+  /// The backend's content type: quote, scene, fact or series_entry.
+  final String contentType;
+  final String contentId;
+
+  /// "Report this (noun)": quote, scene, fact or story.
+  final String noun;
+
+  /// The reasons, "Something else" last.
+  final List<String> reasons;
+  final String correctionHint;
+
+  /// The item as the user saw it: its text, then who or what it is from.
+  final String previewText;
+  final String previewBy;
+
+  /// Sent with the flag for the admin's context.
+  final String snapshot;
+
+  const ReportTarget({
+    required this.contentType,
+    required this.contentId,
+    required this.noun,
+    required this.reasons,
+    required this.correctionHint,
+    required this.previewText,
+    required this.previewBy,
+    required this.snapshot,
+  });
+
+  factory ReportTarget.message(ThreadMessage m) {
+    final who = m.kind == MessageKind.scene
+        ? '${m.sender}, ${m.scene!.titleName}'
+        : m.sender;
+    // Also the backend's content type: quote, scene or fact.
+    final noun = switch (m.kind) {
+      MessageKind.quote => 'quote',
+      MessageKind.scene => 'scene',
+      MessageKind.fact => 'fact',
+    };
+    return ReportTarget(
+      contentType: noun,
+      contentId: m.itemId,
+      noun: noun,
+      reasons: switch (m.kind) {
+        MessageKind.quote => const [
+          'Wrong author',
+          'Quote text is incorrect',
+          'Offensive or inappropriate',
+          'Duplicate',
+          _other,
+        ],
+        MessageKind.scene => const [
+          'Wrong character',
+          'Wrong title or episode',
+          'Line is incorrect',
+          'Offensive or inappropriate',
+          'Duplicate',
+          _other,
+        ],
+        MessageKind.fact => const [
+          'Factually incorrect',
+          'Offensive or inappropriate',
+          'Duplicate',
+          _other,
+        ],
+      },
+      correctionHint: switch (m.kind) {
+        MessageKind.quote => 'Correct author or text (optional)',
+        MessageKind.scene => 'Correct character, title or line (optional)',
+        MessageKind.fact => 'Correct fact (optional)',
+      },
+      previewText: '“${m.text}”',
+      previewBy: '— $who',
+      snapshot: who.isEmpty ? m.text : '${m.text} — $who',
+    );
+  }
+
+  /// A weekly series entry (the story, its person and quotes):
+  /// content type `series_entry`, the entry's id.
+  factory ReportTarget.seriesEntry({
+    required String entryId,
+    required String seriesTitle,
+    required String name,
+    required String headline,
+    required List<String> reasons,
+  }) => ReportTarget(
+    contentType: 'series_entry',
+    contentId: entryId,
+    noun: 'story',
+    reasons: [...reasons, _other],
+    correctionHint: 'What should it say? (optional)',
+    previewText: headline.isEmpty ? name : headline,
+    previewBy: headline.isEmpty ? '— $seriesTitle' : '— $name, $seriesTitle',
+    snapshot: '$seriesTitle: $name${headline.isEmpty ? '' : ' — $headline'}',
   );
 }
 
@@ -21,12 +128,18 @@ Future<void> showReportSheet(BuildContext context, ThreadMessage message) {
 /// through the offline outbox: saved on the device first, sent when online,
 /// so the thank-you shows at once with or without a connection.
 class ReportSheet extends StatefulWidget {
-  final ThreadMessage message;
+  final ReportTarget target;
 
   /// The route it was opened from, sent as context.
   final String? screen;
 
-  const ReportSheet({super.key, required this.message, this.screen});
+  ReportSheet({
+    super.key,
+    ThreadMessage? message,
+    ReportTarget? target,
+    this.screen,
+  }) : assert(message != null || target != null),
+       target = target ?? ReportTarget.message(message!);
 
   @override
   State<ReportSheet> createState() => _ReportSheetState();
@@ -36,58 +149,10 @@ class _ReportSheetState extends State<ReportSheet> {
   final _issue = TextEditingController();
   final _correction = TextEditingController();
   final _email = TextEditingController();
-  late String _reason = _reasons.first;
+  late String _reason = widget.target.reasons.first;
   bool _showEmail = false;
   bool _emailError = false;
   bool _sending = false;
-
-  static const _other = 'Something else';
-
-  List<String> get _reasons => switch (widget.message.kind) {
-    MessageKind.quote => const [
-      'Wrong author',
-      'Quote text is incorrect',
-      'Offensive or inappropriate',
-      'Duplicate',
-      _other,
-    ],
-    MessageKind.scene => const [
-      'Wrong character',
-      'Wrong title or episode',
-      'Line is incorrect',
-      'Offensive or inappropriate',
-      'Duplicate',
-      _other,
-    ],
-    MessageKind.fact => const [
-      'Factually incorrect',
-      'Offensive or inappropriate',
-      'Duplicate',
-      _other,
-    ],
-  };
-
-  /// Also the backend's content type: quote, scene or fact.
-  String get _noun => switch (widget.message.kind) {
-    MessageKind.quote => 'quote',
-    MessageKind.scene => 'scene',
-    MessageKind.fact => 'fact',
-  };
-
-  String get _correctionHint => switch (widget.message.kind) {
-    MessageKind.quote => 'Correct author or text (optional)',
-    MessageKind.scene => 'Correct character, title or line (optional)',
-    MessageKind.fact => 'Correct fact (optional)',
-  };
-
-  /// The line as the user saw it, with who said it, for the admin's context.
-  String get _snapshot {
-    final m = widget.message;
-    final who = m.kind == MessageKind.scene
-        ? '${m.sender}, ${m.scene!.titleName}'
-        : m.sender;
-    return who.isEmpty ? m.text : '${m.text} — $who';
-  }
 
   @override
   void dispose() {
@@ -107,10 +172,10 @@ class _ReportSheetState extends State<ReportSheet> {
     final navigator = Navigator.of(context);
     try {
       await UserReports.flagContent(
-        contentType: _noun,
-        contentId: widget.message.itemId,
+        contentType: widget.target.contentType,
+        contentId: widget.target.contentId,
         reason: _reason,
-        contentSnapshot: _snapshot,
+        contentSnapshot: widget.target.snapshot,
         message: _reason == _other ? _issue.text : null,
         correction: _correction.text,
         contactEmail: _email.text,
@@ -132,9 +197,9 @@ class _ReportSheetState extends State<ReportSheet> {
   @override
   Widget build(BuildContext context) {
     final t = context.q;
-    final m = widget.message;
+    final target = widget.target;
     return QSheetFrame(
-      title: 'Report this $_noun',
+      title: 'Report this ${target.noun}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -148,20 +213,17 @@ class _ReportSheetState extends State<ReportSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '“${m.text}”',
+                  target.previewText,
                   style: context.qt.chip.copyWith(fontSize: 14, height: 1.4),
                 ),
                 const SizedBox(height: 6),
-                Text(
-                  '— ${m.kind == MessageKind.scene ? '${m.sender}, ${m.scene!.titleName}' : m.sender}',
-                  style: context.qt.label,
-                ),
+                Text(target.previewBy, style: context.qt.label),
               ],
             ),
           ),
           const SizedBox(height: 16),
           const SectionOverline('What’s wrong?'),
-          for (final r in _reasons)
+          for (final r in target.reasons)
             QRadioRow(
               label: r,
               selected: r == _reason,
@@ -194,7 +256,7 @@ class _ReportSheetState extends State<ReportSheet> {
             maxLengthEnforcement: MaxLengthEnforcement.enforced,
             style: context.qt.chip.copyWith(fontSize: 14),
             decoration: InputDecoration(
-              hintText: _correctionHint,
+              hintText: target.correctionHint,
               counterText: '',
             ),
           ),

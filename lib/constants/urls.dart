@@ -59,3 +59,8 @@ const kGetAllFridayNightLines = 'FridayNightLines/GetAllFridayNightLines';
 // Upcoming releases tied to titles with lines ("Before Avengers: Doomsday")
 const kGetComingSoon = 'Spotlight/GetComingSoon';
 const kGetRetractions = 'Retractions/GetAll';
+
+// Weekly series ("Unsung Legends" first), keyed by seriesKey
+const kGetCurrentSeriesEntry = 'Series/GetCurrent';
+const kGetAllSeriesEntries = 'Series/GetAll';
+const kGetSeriesEntryById = 'Series/GetById';

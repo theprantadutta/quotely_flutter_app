@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../components/series/series_past_list.dart';
 import '../components/thread/thread.dart';
+import '../constants/series.dart';
 import '../dtos/of_the_day_adapters.dart';
 import '../navigation/routes.dart';
 import '../riverpods/all_daily_brain_food_provider.dart';
@@ -13,18 +15,24 @@ import '../riverpods/all_motivation_monday_provider.dart';
 import '../riverpods/all_quote_of_the_day_provider.dart';
 import '../riverpods/all_weird_fact_wednesday_provider.dart';
 import '../riverpods/scene_providers.dart';
+import '../services/series_events.dart';
 
 /// Every "of the day" delivery in one place. Replaces the six list screens
 /// and the six single screens; notification deep links open this with the
-/// matching chip and the newest item highlighted.
+/// matching chip and the newest item highlighted. The weekly series (see
+/// constants/series.dart) have a chip each, listing their past entries.
 class PastMessagesScreen extends ConsumerStatefulWidget {
   final PastKind initialKind;
+
+  /// Opens on this series' chip instead of [initialKind].
+  final SeriesDef? initialSeries;
   final bool highlightLatest;
   final String? highlightId;
 
   const PastMessagesScreen({
     super.key,
     this.initialKind = PastKind.quoteOfTheDay,
+    this.initialSeries,
     this.highlightLatest = false,
     this.highlightId,
   });
@@ -38,6 +46,10 @@ class _PastMessagesScreenState extends ConsumerState<PastMessagesScreen> {
   final _scroll = ScrollController();
   final _chipScroll = ScrollController();
   late PastKind _kind = widget.initialKind;
+
+  /// The selected series chip, which replaces the list below; null for a
+  /// [PastKind] chip.
+  late SeriesDef? _series = widget.initialSeries;
   final List<ThreadMessage> _items = [];
   int _page = 1;
   bool _loading = false;
@@ -53,7 +65,7 @@ class _PastMessagesScreenState extends ConsumerState<PastMessagesScreen> {
       final p = _scroll.position;
       if (p.pixels > p.maxScrollExtent - 500) _fetch();
     });
-    _fetch();
+    if (_series == null) _fetch();
     if (_highlightLatest || _highlightId != null) {
       // The 2px outline fades after a moment.
       Future.delayed(const Duration(milliseconds: 2200), () {
@@ -68,7 +80,8 @@ class _PastMessagesScreenState extends ConsumerState<PastMessagesScreen> {
     // Bring the preselected chip into view.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_chipScroll.hasClients) return;
-      final i = PastKind.values.indexOf(_kind);
+      final i = _chips.indexWhere((c) => c.value == (_series ?? _kind));
+      if (i <= 0) return;
       _chipScroll.jumpTo(
         (i * 110.0).clamp(0, _chipScroll.position.maxScrollExtent),
       );
@@ -169,8 +182,27 @@ class _PastMessagesScreenState extends ConsumerState<PastMessagesScreen> {
     }
   }
 
+  /// Quote of the day, then the weekly series (as on Today), then the
+  /// rest of the "of the day" feeds.
+  List<ChipOption<Object>> get _chips => [
+    ChipOption(PastKind.values.first, PastKind.values.first.label),
+    for (final s in kSeries) ChipOption(s, s.pastChipLabel),
+    for (final k in PastKind.values.skip(1)) ChipOption(k, k.label),
+  ];
+
+  void _select(Object value) {
+    if (value is SeriesDef) {
+      if (value == _series) return;
+      SeriesEvents.pastOpened(series: value.key, source: 'past_messages');
+      setState(() => _series = value);
+    } else if (value is PastKind) {
+      _setKind(value);
+    }
+  }
+
   void _setKind(PastKind kind) {
     setState(() {
+      _series = null;
       _kind = kind;
       _items.clear();
       _page = 1;
@@ -234,41 +266,46 @@ class _PastMessagesScreenState extends ConsumerState<PastMessagesScreen> {
       subtitle: 'Everything we’ve sent you',
       body: Column(
         children: [
-          FilterChips<PastKind>(
+          FilterChips<Object>(
             controller: _chipScroll,
-            options: [for (final k in PastKind.values) ChipOption(k, k.label)],
-            isSelected: (k) => k == _kind,
-            onSelected: _setKind,
+            options: _chips,
+            isSelected: (v) => v == (_series ?? _kind),
+            onSelected: _select,
           ),
-          Expanded(
-            child: RefreshIndicator.adaptive(
-              onRefresh: () async {
-                _setKind(_kind);
-              },
-              child: ListView(
-                controller: _scroll,
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
-                children: [
-                  ...rows,
-                  if (_error && _items.isEmpty)
-                    ErrorBubble(
-                      message: 'Failed to load past messages.',
-                      onRetry: _fetch,
-                    )
-                  else if (_loading)
-                    _items.isEmpty
-                        ? const ThreadSkeleton(count: 3)
-                        : const LoadMoreIndicator()
-                  else if (_items.isEmpty)
-                    const EmptyState(
-                      pill: 'Nothing sent yet',
-                      message: 'New messages land here as they go out.',
-                    ),
-                ],
+          if (_series case final series?)
+            Expanded(
+              child: SeriesPastList(key: ValueKey(series.key), series: series),
+            )
+          else
+            Expanded(
+              child: RefreshIndicator.adaptive(
+                onRefresh: () async {
+                  _setKind(_kind);
+                },
+                child: ListView(
+                  controller: _scroll,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+                  children: [
+                    ...rows,
+                    if (_error && _items.isEmpty)
+                      ErrorBubble(
+                        message: 'Failed to load past messages.',
+                        onRetry: _fetch,
+                      )
+                    else if (_loading)
+                      _items.isEmpty
+                          ? const ThreadSkeleton(count: 3)
+                          : const LoadMoreIndicator()
+                    else if (_items.isEmpty)
+                      const EmptyState(
+                        pill: 'Nothing sent yet',
+                        message: 'New messages land here as they go out.',
+                      ),
+                  ],
+                ),
               ),
             ),
-          ),
         ],
       ),
     );

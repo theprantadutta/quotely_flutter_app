@@ -14,7 +14,9 @@ import '../../components/notification_trim_sheet.dart';
 import '../../components/quote_widget_intro.dart';
 import '../../components/onboarding_card_slot.dart';
 import '../../components/thread/thread.dart';
+import '../../components/series/series_today_card.dart';
 import '../../components/settings_button.dart';
+import '../../constants/series.dart';
 import '../../constants/selectors.dart';
 import '../../dtos/of_the_day_adapters.dart';
 import '../../dtos/quote_dto.dart';
@@ -27,6 +29,7 @@ import '../../riverpods/daily_brain_food_provider.dart';
 import '../../riverpods/daily_inspiration_provider.dart';
 import '../../riverpods/motivation_monday_provider.dart';
 import '../../riverpods/scene_providers.dart';
+import '../../riverpods/series_providers.dart';
 import '../../riverpods/today_fact_of_the_day_provider.dart';
 import '../../riverpods/today_opening_provider.dart';
 import '../../riverpods/today_quote_of_the_day_provider.dart';
@@ -48,11 +51,32 @@ import '../../services/retractions.dart';
 
 enum _Tab { today, forYou }
 
-/// One of today's deliveries, shown full screen.
+/// One of today's deliveries, shown full screen: a line in the Spotlight
+/// layout, or its own [page] (a weekly series' story card). [message] is
+/// what the rail saves and shares; a page without one shows no rail.
 class _Spot {
-  final ThreadMessage message;
+  final ThreadMessage? message;
   final String eyebrow;
-  const _Spot(this.message, this.eyebrow);
+  final Widget? page;
+
+  /// Unique across spots, for dedup and widget keys.
+  final String key;
+
+  /// Checked by the profanity filter.
+  final String text;
+
+  _Spot(ThreadMessage this.message, this.eyebrow)
+    : page = null,
+      key = message.key,
+      text = message.text;
+
+  const _Spot.page({
+    required this.page,
+    required this.eyebrow,
+    required this.key,
+    required this.text,
+    this.message,
+  });
 }
 
 /// Today, Spotlight style: one line on screen at a time, full screen.
@@ -454,10 +478,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       },
       itemBuilder: (context, i) {
         if (i < today.length) {
+          final spot = today[i];
+          final page = spot.page;
+          if (page != null) {
+            return KeyedSubtree(key: ValueKey(spot.key), child: page);
+          }
           return SpotlightEntry(
-            key: ValueKey(today[i].message.key),
-            message: today[i].message,
-            eyebrow: today[i].eyebrow,
+            key: ValueKey(spot.key),
+            message: spot.message!,
+            eyebrow: spot.eyebrow,
           );
         }
         return _TodayEnd(
@@ -556,6 +585,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         _Spot(ThreadMessage.fromQuote(qotd.toQuoteDto()), 'Quote of the day'),
       );
     }
+    for (final series in kSeries) {
+      final spot = _seriesSpot(series);
+      if (spot != null) spots.add(spot);
+    }
     if (weekday == DateTime.monday) {
       final monday = ref.watch(fetchMotivationMondayProvider).value;
       if (monday != null) {
@@ -618,8 +651,46 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final seen = <String>{};
     return [
       for (final s in spots)
-        if (seen.add(s.message.key) && isClean(s.message.text)) s,
+        if (seen.add(s.key) && isClean(s.text)) s,
     ];
+  }
+
+  /// A weekly series on Today, right after Quote of the day. The story card
+  /// on the entry's first day, and after that until the story is opened;
+  /// then the day's quote. Nothing while loading, when nothing is live, or
+  /// on an error: Today never waits for it.
+  _Spot? _seriesSpot(SeriesDef series) {
+    final entry = ref.watch(currentSeriesEntryProvider(series.key)).value;
+    if (entry == null) return null;
+    final read = ref.watch(
+      seriesStoriesReadProvider.select((ids) => ids.contains(entry.id)),
+    );
+    final story = seriesTodayShowsStory(entry, storyRead: read);
+    final quote = entry.todayQuote;
+    if (story == null) return null;
+    if (story || quote == null) {
+      return _Spot.page(
+        key: 'series:${series.key}:${entry.id}:story',
+        text: '${entry.headline} ${entry.thenLine} ${entry.nowLine}',
+        eyebrow: series.storyEyebrow,
+        page: SeriesTodayCard.story(series: series, entry: entry),
+      );
+    }
+    final message = ThreadMessage.fromQuote(
+      quote.quote,
+      senderImageUrl: entry.subject.imageUrl,
+    );
+    return _Spot.page(
+      key: message.key,
+      text: message.text,
+      eyebrow: series.quoteEyebrow,
+      message: message,
+      page: SeriesTodayCard.quote(
+        series: series,
+        entry: entry,
+        message: message,
+      ),
+    );
   }
 }
 

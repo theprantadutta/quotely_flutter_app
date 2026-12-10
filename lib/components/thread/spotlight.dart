@@ -48,11 +48,19 @@ class SpotlightEntry extends ConsumerWidget {
   /// Extra line under the sender ("Movie · 1994").
   final String? detail;
 
+  /// Tapping the line (not the sender). Null: the line isn't tappable.
+  final VoidCallback? onTap;
+
+  /// Under the sender, such as a link to the week's story.
+  final Widget? footer;
+
   const SpotlightEntry({
     super.key,
     required this.message,
     this.eyebrow,
     this.detail,
+    this.onTap,
+    this.footer,
   });
 
   @override
@@ -136,6 +144,7 @@ class SpotlightEntry extends ConsumerWidget {
       onLongPressHint: 'More actions',
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
+        onTap: onTap,
         onLongPress: () {
           HapticFeedback.mediumImpact();
           showMessageActions(context, ref, m);
@@ -156,6 +165,7 @@ class SpotlightEntry extends ConsumerWidget {
               Flexible(child: SingleChildScrollView(child: line)),
               const SizedBox(height: 28),
               attribution,
+              if (footer != null) ...[const SizedBox(height: 14), footer!],
             ],
           ),
         ),

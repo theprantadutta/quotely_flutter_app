@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/notification_keys.dart';
 import '../constants/notification_types.dart';
+import '../constants/series.dart';
 import '../constants/shared_preference_keys.dart';
 import 'install_cohort.dart';
 
@@ -138,11 +139,13 @@ class NotificationService {
 
   /// The kinds a new install starts with: one quote a day. "People you
   /// follow" and "New from titles you follow" only reach someone who
-  /// follows an author or a title, which they choose one by one.
+  /// follows an author or a title, which they choose one by one. The weekly
+  /// series (Unsung Legends) are one push a week and start on too.
   static const Set<String> calmDefaultOn = {
     kNotificationQuoteOfTheDay,
     kNotificationFollowedPeople,
     kNotificationFollowedTitles,
+    ...kSeriesDefaultOnPrefKeys,
   };
 
   /// Keys only an install that has already run (an older version) can have.

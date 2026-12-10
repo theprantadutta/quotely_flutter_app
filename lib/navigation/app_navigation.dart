@@ -12,6 +12,8 @@ import '../screens/offline_library_screen.dart';
 import '../screens/onboarding_screen.dart';
 import '../screens/past_messages_screen.dart';
 import '../screens/search_screen.dart';
+import '../screens/series_entry_screen.dart';
+import '../screens/series_past_screen.dart';
 import '../screens/settings_notification_screen.dart';
 import '../screens/support_us_screen.dart';
 import '../screens/tab_screens/facts_screen.dart';
@@ -22,6 +24,7 @@ import '../screens/tab_screens/scenes_screen.dart';
 import '../screens/title_detail_screen.dart';
 import '../screens/widget_onboarding_screen.dart';
 import '../screens/you_screen.dart';
+import '../constants/series.dart';
 import '../services/first_run.dart';
 import '../services/first_run_cards.dart';
 import '../services/starter_path.dart';
@@ -179,6 +182,7 @@ class AppNavigation {
         (s) => PastMessagesScreen(
           key: s.pageKey,
           initialKind: PastKind.parse(s.uri.queryParameters['type']),
+          initialSeries: seriesByKey(s.uri.queryParameters['type']),
           highlightLatest: s.uri.queryParameters['latest'] == '1',
           highlightId: s.uri.queryParameters['highlight'],
         ),
@@ -199,6 +203,35 @@ class AppNavigation {
         (s) => AuthorDetailScreen(
           key: s.pageKey,
           authorSlug: s.pathParameters['authorSlug']!,
+        ),
+      ),
+      // Weekly series: the past list first, so "past" isn't read as a key.
+      _pushed(
+        ScreenNames.seriesPast,
+        '${Routes.seriesBase}/:seriesKey/past',
+        (s) => SeriesPastScreen(
+          key: s.pageKey,
+          seriesKey: s.pathParameters['seriesKey']!,
+          source: s.uri.queryParameters['from'] ?? 'link',
+        ),
+      ),
+      _pushed(
+        ScreenNames.seriesEntryById,
+        '${Routes.seriesBase}/:seriesKey/entry/:entryId',
+        (s) => SeriesEntryScreen(
+          key: s.pageKey,
+          seriesKey: s.pathParameters['seriesKey']!,
+          entryId: s.pathParameters['entryId'],
+          source: s.uri.queryParameters['from'] ?? 'link',
+        ),
+      ),
+      _pushed(
+        ScreenNames.seriesEntry,
+        '${Routes.seriesBase}/:seriesKey',
+        (s) => SeriesEntryScreen(
+          key: s.pageKey,
+          seriesKey: s.pathParameters['seriesKey']!,
+          source: s.uri.queryParameters['from'] ?? 'link',
         ),
       ),
       _pushed(

@@ -1,13 +1,16 @@
 import 'notification_keys.dart';
+import 'series.dart';
 import 'shared_preference_keys.dart';
 
 /// Which content family a notification belongs to; groups the toggles into
-/// the QUOTES / SCENES / FACTS sections.
-enum NotificationGroup { quote, scene, fact }
+/// the QUOTES / STORIES / SCENES / FACTS sections. Stories are the weekly
+/// series (see constants/series.dart).
+enum NotificationGroup { quote, series, scene, fact }
 
 extension NotificationGroupLabel on NotificationGroup {
   String get label => switch (this) {
     NotificationGroup.quote => 'Quotes',
+    NotificationGroup.series => 'Stories',
     NotificationGroup.scene => 'Scenes',
     NotificationGroup.fact => 'Facts',
   };
@@ -84,6 +87,9 @@ const List<NotificationType> kNotificationTypes = [
     isNew: true,
     inPrimer: false,
   ),
+
+  // --- Stories: the weekly series ---
+  ...kSeriesNotificationTypes,
 
   // --- Scenes ---
   NotificationType(

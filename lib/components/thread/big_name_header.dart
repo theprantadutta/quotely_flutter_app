@@ -144,9 +144,7 @@ class BigNameHeader extends StatelessWidget {
                     ),
                   Padding(
                     // The name starts over the faded lower part of the picture.
-                    padding: EdgeInsets.only(
-                      top: hasImage ? imageH * 0.6 : 8,
-                    ),
+                    padding: EdgeInsets.only(top: hasImage ? imageH * 0.6 : 8),
                     child: words,
                   ),
                   if (overline != null && overline!.isNotEmpty)
@@ -310,11 +308,14 @@ class HeaderLink extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              label,
-              style: context.qt.chip.copyWith(
-                fontWeight: FontWeight.w600,
-                color: t.accInk,
+            // Wraps instead of overflowing at large text sizes.
+            Flexible(
+              child: Text(
+                label,
+                style: context.qt.chip.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: t.accInk,
+                ),
               ),
             ),
             if (icon != null) ...[

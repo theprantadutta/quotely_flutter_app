@@ -39,13 +39,29 @@ Play Console → Grow users shows installs from Play search: 30.4K impressions �
 - `notifications_backoff_restored`: `kinds_on`.
 - `notification_time_changed`: `kind`, `minutes`, `previous`.
 - User property `notif_profile` (calm/full/backoff/off).
-- `kind` values: qotd_local, qotd_push, inspiration, fact, brain_food, scene, followed_author, followed_title, weekly_motivation_monday, weekly_weird_fact, weekly_friday_lines, broadcast, other.
+- `kind` values: qotd_local, qotd_push, inspiration, fact, brain_food, scene, followed_author, followed_title, weekly_motivation_monday, weekly_weird_fact, weekly_friday_lines, weekly_unsung_legends (3.6.0), broadcast, other.
 
 **Reviews**
 - `review_prompt_eligible`: `active_days`, `days_since_install`. Logged once per install, so expect a spike after the release from existing users.
 - `review_requested`: `trigger` (save/share/fact_correct), `active_days`, `times_asked`. The OS may still show nothing.
 - `review_store_page_opened`: `source` (settings/support).
 - Removed: `review_prompt_shown`, `review_prompt_answer`.
+
+## Events added for Unsung Legends (weekly series, 3.6.0)
+
+Every event carries `series` (the series key, `unsung-legends` first) so later weekly
+series report the same way. Entry ids are never sent.
+- `series_card_shown`: `series`, `card` (story/quote), `day` (0 = Monday … 6). Once per card per entry per app run.
+- `series_card_opened`: `series`, `card`. The Today card was tapped through to the entry.
+- `series_entry_viewed`: `series`, `source` (today_story/today_quote/push/past/author/link), `live` (true/false).
+- `series_story_read`: `series`, `live`. The end of the story scrolled into view.
+- `series_past_opened`: `series`, `source` (entry/past_messages/link).
+- `series_source_opened`: `series`. The Wikipedia link.
+- `series_author_action`: `series`, `action` (follow/unfollow/more).
+- `content_shared` gains `kind` = `series_entry` (format text).
+- `notif_open` gains `kind` = `weekly_unsung_legends` (topic `unsung-legends`, route `/unsung-legends`).
+- Screen views: `series_entry`, `series_entry_by_id`, `series_past`.
+- Register on release day: dimensions **Series** (`series`) and **Live** (`live`). `card`, `action`, `day`, `source` and `kind` are already registered.
 
 ## Adding a new parameter
 

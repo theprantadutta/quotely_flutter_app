@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quotely_flutter_app/components/feedback_sheet.dart';
 import 'package:quotely_flutter_app/components/thread/thread.dart';
+import 'package:quotely_flutter_app/constants/series.dart';
 import 'package:quotely_flutter_app/dtos/ai_fact_dto.dart';
 import 'package:quotely_flutter_app/dtos/quote_dto.dart';
 import 'package:quotely_flutter_app/services/report_outbox.dart';
@@ -129,6 +130,42 @@ void main() {
       expect(p['contentId'], '7');
       expect(p['reason'], 'Something else');
       expect(p['message'], startsWith('It is actually'));
+    });
+
+    testWidgets('a series entry is flagged as series_entry with its id', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _host(
+          (c) => showReportSheetFor(
+            c,
+            ReportTarget.seriesEntry(
+              entryId: 'ul-0001',
+              seriesTitle: kUnsungLegends.title,
+              name: 'Vincent van Gogh',
+              headline: 'He sold one painting in his lifetime.',
+              reasons: kUnsungLegends.reportReasons,
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Report this story'), findsOneWidget);
+      await tester.tap(find.text(kUnsungLegends.reportReasons.first));
+      await tester.ensureVisible(find.text('Send report'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Send report'));
+      await tester.pumpAndSettle();
+
+      final p = (await _queued()).single;
+      expect(p['kind'], 'content_flag');
+      expect(p['contentType'], 'series_entry');
+      expect(p['contentId'], 'ul-0001');
+      expect(p['reason'], kUnsungLegends.reportReasons.first);
+      expect(p['contentSnapshot'], contains('Vincent van Gogh'));
+      expect(p['contentSnapshot'], contains('Unsung Legends'));
     });
 
     testWidgets('a malformed contact email blocks the send', (tester) async {

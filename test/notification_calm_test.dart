@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quotely_flutter_app/constants/notification_keys.dart';
 import 'package:quotely_flutter_app/constants/notification_types.dart';
+import 'package:quotely_flutter_app/constants/series.dart';
 import 'package:quotely_flutter_app/constants/shared_preference_keys.dart';
 import 'package:quotely_flutter_app/services/notification_policy.dart';
 import 'package:quotely_flutter_app/services/notification_service.dart';
@@ -167,12 +168,12 @@ void main() {
     });
 
     test('a new install schedules the daily quote and joins no FCM '
-        'topic (it follows nobody yet)', () async {
+        'topic but the weekly series (it follows nobody yet)', () async {
       SharedPreferences.setMockInitialValues({});
       await NotificationService.resolveDefaults();
       final fake = _Fake();
       await fake.service.initializeNotificationPreferencesOnce();
-      expect(fake.subscribed, isEmpty);
+      expect(fake.subscribed.toSet(), {for (final s in kSeries) s.topic});
       expect(fake.local, everyElement(isTrue));
       expect(fake.local, isNotEmpty);
     });

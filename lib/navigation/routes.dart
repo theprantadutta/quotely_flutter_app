@@ -1,3 +1,5 @@
+import '../constants/series.dart';
+
 /// Every route path in one place. Screens and notification payloads build
 /// locations through these helpers instead of hand-writing strings.
 class Routes {
@@ -26,6 +28,7 @@ class Routes {
   static const titleBase = '/title';
   static const authorBase = '/author-detail';
   static const search = '/search';
+  static const seriesBase = '/series';
   static const debugComponents = '/debug/components';
 
   static String title(String id, {String? quoteId}) => Uri(
@@ -34,6 +37,21 @@ class Routes {
   ).toString();
 
   static String author(String slug) => '$authorBase/$slug';
+
+  /// A series' current entry, or [entryId]'s. [from] is the analytics
+  /// source (today_story, push, past…).
+  static String series(String key, {String? entryId, String? from}) => Uri(
+    path: entryId == null
+        ? '$seriesBase/$key'
+        : '$seriesBase/$key/entry/$entryId',
+    queryParameters: from == null ? null : {'from': from},
+  ).toString();
+
+  /// A series' past entries.
+  static String seriesPast(String key, {String? from}) => Uri(
+    path: '$seriesBase/$key/past',
+    queryParameters: from == null ? null : {'from': from},
+  ).toString();
 
   static String past(PastKind kind, {bool latest = false, String? highlight}) =>
       Uri(
@@ -89,4 +107,6 @@ final Map<String, String> kLegacyRedirects = {
   '/weird-fact-wednesday': Routes.past(PastKind.weirdWednesday, latest: true),
   '/weird-fact-wednesday-list': Routes.past(PastKind.weirdWednesday),
   '/friday-night-lines': Routes.past(PastKind.fridayLines, latest: true),
+  // Weekly series pushes ("/unsung-legends") open the current entry.
+  for (final s in kSeries) s.pushRoute: Routes.series(s.key, from: 'push'),
 };

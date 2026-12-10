@@ -35,6 +35,9 @@ class ScreenNames {
   static const titleDetail = 'title_detail';
   static const authorDetail = 'author_detail';
   static const search = 'search';
+  static const seriesEntry = 'series_entry';
+  static const seriesEntryById = 'series_entry_by_id';
+  static const seriesPast = 'series_past';
   static const debugComponents = 'debug_components';
 
   /// A route's screen name: its GoRoute name, else (a route someone forgot

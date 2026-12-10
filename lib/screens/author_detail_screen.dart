@@ -7,10 +7,12 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../components/thread/thread.dart';
+import '../constants/series.dart';
 import '../dtos/author_dto.dart';
 import '../dtos/quote_dto.dart';
 import '../navigation/routes.dart';
 import '../riverpods/get_author_detail_provider.dart';
+import '../riverpods/series_providers.dart';
 import '../services/author_page_service.dart';
 import '../state_providers/recent_people.dart';
 import '../state_providers/scene_state.dart';
@@ -290,6 +292,17 @@ class _Profile extends ConsumerWidget {
         ? null
         : AuthorLifespan.of(author);
     final link = author.link.trim();
+    // This week's subject of a series: a link to their story.
+    final featured = [
+      for (final series in kSeries)
+        if (ref
+                .watch(currentSeriesEntryProvider(series.key))
+                .value
+                ?.subject
+                .authorSlug ==
+            author.slug)
+          series,
+    ];
     return BigNameHeader(
       name: author.name,
       imageUrl: author.imageUrl,
@@ -321,6 +334,13 @@ class _Profile extends ConsumerWidget {
                 await launchUrl(uri, mode: LaunchMode.externalApplication);
               }
             },
+          ),
+        for (final series in featured)
+          HeaderLink(
+            label: series.featuredLabel,
+            icon: Icons.arrow_forward_rounded,
+            onTap: () =>
+                context.push(Routes.series(series.key, from: 'author')),
           ),
       ],
       about: author.bio,

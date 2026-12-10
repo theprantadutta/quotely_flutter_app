@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/notification_keys.dart';
 import '../constants/notification_types.dart';
+import '../constants/series.dart';
 import '../constants/shared_preference_keys.dart';
 import 'app_analytics.dart';
 import 'notification_service.dart';
@@ -57,11 +58,11 @@ abstract final class NotificationKind {
         return followedAuthor;
       }
       if (topic.startsWith(kNotificationTitleTopicPrefix)) return followedTitle;
-      final known = _byTopic[topic];
+      final known = _byTopic[topic] ?? seriesByTopic(topic)?.notificationKind;
       if (known != null) return known;
     }
     final route = data['routeName']?.toString() ?? '';
-    final known = _byRoute[route];
+    final known = _byRoute[route] ?? seriesByPushRoute(route)?.notificationKind;
     if (known != null) return known;
     if (route.startsWith('/author-detail/')) return followedAuthor;
     if (route.startsWith('/title/')) return followedTitle;
