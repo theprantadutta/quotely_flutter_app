@@ -154,7 +154,7 @@ class _NotificationsOnboardingScreenState
                       const SizedBox(height: 6),
                       Text(
                         _calm
-                            ? 'Start with one a day. Add more anytime in Settings → Notifications.'
+                            ? 'Start with one a day, plus a weekly story. Add more anytime in Settings → Notifications.'
                             : 'Change these anytime in Settings → Notifications.',
                         style: context.qt.meta,
                       ),
