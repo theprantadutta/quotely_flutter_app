@@ -9,8 +9,8 @@ history is in [ios-mac-session.md](ios-mac-session.md).
 
 | # | Step | Who | Status |
 | --- | --- | --- | --- |
-| 1 | Apply migration `AddSeries` to production (`dotnet ef database update` in `quotely-dotnet-api`). Additive: two new tables, nothing else changes. | You | **Not done** |
-| 2 | Deploy the backend (new code reads the new tables, so after step 1). | You | **Not done** |
+| 1 | Apply migration `AddSeries` to production (`dotnet ef database update` in `quotely-dotnet-api`). Additive: two new tables, nothing else changes. | Mac | **Done** 2026-12-11 (tables exist, empty) |
+| 2 | Deploy the backend at `1eebd2d` or later (and the dashboard, if deployed separately). | You | **Not done** |
 | 3 | Admin dashboard → **Series** → **Run candidates**. It picks 4 legends, makes sure each has 7+ verified quotes, writes and checks the stories (it enqueues the story job). Read them on the Queue tab. **Must happen before Monday 14 Dec 05:30 UTC**, or nothing goes live that Monday (publish keeps the app empty rather than inventing a week). | You | **Not done** |
 | 4 | Monday 05:30 UTC: `SeriesPublishJob-unsung-legends` publishes the first week and pushes topic `unsung-legends`. Check the Live tab and the app afterwards. | Automatic | — |
 | 5 | Register the two new GA4 custom dimensions `series` and `live` (see `docs/analytics.md`). | You | **Not done** |
