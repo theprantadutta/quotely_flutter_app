@@ -10,11 +10,11 @@ history is in [ios-mac-session.md](ios-mac-session.md).
 | # | Step | Who | Status |
 | --- | --- | --- | --- |
 | 1 | Apply migration `AddSeries` to production (`dotnet ef database update` in `quotely-dotnet-api`). Additive: two new tables, nothing else changes. | Mac | **Done** 2026-12-11 (tables exist, empty) |
-| 2 | Deploy the backend at `1eebd2d` or later (and the dashboard, if deployed separately). | You | **Not done** |
-| 3 | Admin dashboard → **Series** → **Run candidates**. It picks 4 legends, makes sure each has 7+ verified quotes, writes and checks the stories (it enqueues the story job). Read them on the Queue tab. **Must happen before Monday 14 Dec 05:30 UTC**, or nothing goes live that Monday (publish keeps the app empty rather than inventing a week). | You | **Not done** |
+| 2 | Deploy the backend at `1eebd2d` or later (and the dashboard, if deployed separately). | You | **Done** (job server restarted 2026-12-10 18:24 UTC; series jobs registered) |
+| 3 | Admin dashboard → **Series** → **Run candidates**. It picks 4 legends, makes sure each has 7+ verified quotes, writes and checks the stories (it enqueues the story job). Read them on the Queue tab. **Must happen before Monday 14 Dec 05:30 UTC**, or nothing goes live that Monday (publish keeps the app empty rather than inventing a week). | You | **Done** 2026-12-11: queued Zora Neale Hurston (14 Dec) and Ida B. Wells (21 Dec); Fernando Pessoa and Averroes rejected by the check |
 | 4 | Monday 05:30 UTC: `SeriesPublishJob-unsung-legends` publishes the first week and pushes topic `unsung-legends`. Check the Live tab and the app afterwards. | Automatic | — |
-| 5 | Register the two new GA4 custom dimensions `series` and `live` (see `docs/analytics.md`). | You | **Not done** |
-| 6 | Android: build and test 3.6.0 (33) on a device, then release. The iOS IPA for 3.6.0 (33) was built on the Mac; uploading and submitting it is the usual Transporter + App Store Connect routine. | You | **Not done** |
+| 5 | Register the two new GA4 custom dimensions `series` and `live` (see `docs/analytics.md`). | You | **Done** 2026-12-11 |
+| 6 | Android: build and test 3.6.0 (33) on a device, then release. The iOS IPA for 3.6.0 (33) was built on the Mac; uploading and submitting it is the usual Transporter + App Store Connect routine. | You | **AAB built** 2026-12-11 on Windows. Checked in debug against prod on the A24 and Tab A9: Stories notification group, empty Legends tab, first run. The Today card and story screen need a live entry: check after Mon 14 Dec 05:30 UTC. On Windows, run `dart run build_runner build` after pulling (generated files are gitignored). |
 
 ## Unsung Legends (new, 3.6.0)
 
