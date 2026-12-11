@@ -63,8 +63,8 @@ const List<NotificationType> kNotificationTypes = [
   ),
   NotificationType(
     title: 'Daily inspiration',
-    schedule: 'Mon, Wed & Fri',
-    primerDescription: 'Three mornings a week',
+    schedule: 'Wed & Fri',
+    primerDescription: 'Two mornings a week',
     prefKey: kNotificationDailyInspiration,
     topic: kNotificationDailyInspirationTopic,
     group: NotificationGroup.quote,
