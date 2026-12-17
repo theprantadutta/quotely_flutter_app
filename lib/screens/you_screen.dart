@@ -310,6 +310,17 @@ Future<void> showAboutQuotely(BuildContext context) async {
               textAlign: TextAlign.center,
               style: sheet.qt.body,
             ),
+            const SizedBox(height: 10),
+            // Added after a flagged Quote of the day (Nasser on Israel,
+            // Nov 2026): the reader should know a quote is not our view.
+            Text(
+              'Quotely is not a political entity and doesn\u2019t speak for any '
+              'government, party, religion or movement. A quote shows what '
+              'its author said, not our views; lines that attack a nation, '
+              'a people or a faith are removed when reported.',
+              textAlign: TextAlign.center,
+              style: sheet.qt.caption,
+            ),
             const SizedBox(height: 6),
             HitTarget(
               semanticLabel: 'Made by Pranta Dutta, opens pranta.dev',

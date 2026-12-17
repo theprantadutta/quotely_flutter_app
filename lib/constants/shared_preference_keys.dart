@@ -15,7 +15,10 @@ const kLegacyContentViewModeKey = 'content-view-mode';
 /// History:
 ///   2 = original terms (stored under the legacy 'hasAcceptedTermsV2' bool)
 ///   3 = added AI-generated content disclosure to privacy policy (2026-06-05)
-const kCurrentLegalVersion = 3;
+///   4 = in-app copies brought up to the published Privacy 2.0 and Terms 1.1:
+///       Support Quotely purchases, AI content, reports, and the statement
+///       that Quotely is not a political entity (2026-12-17)
+const kCurrentLegalVersion = 4;
 const kAcceptedLegalVersionKey = 'accepted-legal-version';
 
 /// Legacy bool key from before legal versioning; migrated to
