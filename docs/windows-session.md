@@ -22,8 +22,14 @@ quote and fact was checked again before anything changed.
   Adolf Eichmann, Saddam Hussein, Muammar Gaddafi, Kim Il-sung, Kim Jong-il,
   Kim Jong-un, Augusto Pinochet, Francisco Franco, Enver Hoxha, Slobodan Milosevic,
   Leopold II of Belgium.
-- 1,118 quotes and 124 facts are hidden, not deleted (1,107 and 6 newly). 12,070
-  quotes and 1,484 facts stay visible.
+- 10 more people deleted on the owner's decision, with 86 quotes: Mao Zedong, Vladimir
+  Lenin, Ruhollah Khomeini, Robert Mugabe, Al Capone, Marquis de Sade, Roman Polanski,
+  Cecil Rhodes, William Shockley, Sung Jae-gi.
+- All 75 invented authors (Captain Thaddeus Brinehart, Dr. Elara Voss...) deleted with
+  486 quotes, plus 63 old daily-pick rows that pointed at deleted quotes. The two
+  monthly jobs that made them up are removed from the code. Never add them back.
+- The audit hid 1,107 quotes and 6 facts instead of deleting them; 1,065 of those
+  quotes remain after the deletions above. 11,540 quotes and 1,484 facts stay visible.
 - Seven author names, taglines or bios corrected; author and tag counts redone.
 - The CSV backups are only on the Mac, in `Quotely/backups/` next to the two repos.
 
@@ -31,27 +37,22 @@ quote and fact was checked again before anything changed.
 
 | # | Step | Who |
 | --- | --- | --- |
-| 1 | Deploy the backend. Until then the blocked list, the import filter, the "unsuitable" check and the People list fix are not running, the daily 04:45 UTC import is unfiltered, and phones that already downloaded a deleted quote keep it. No migration. | Owner |
+| 1 | Deploy the backend. Until then the blocked list, the import filter, the "unsuitable" check and the People list fix are not running, the daily 04:45 UTC import is unfiltered, and phones that already downloaded a deleted quote keep it. **Deploy before 1 January 03:30 UTC**, when the old code would invent new authors again. No migration. | Owner |
 | 2 | After the deploy, read whatever the import added between 19 December and the deploy. | Windows or Mac |
 | 3 | Ship the app change in `lib/services/retractions.dart` (a saved quote we removed now says so) with the next release. Older versions say "couldn't confirm ... said this". | Windows or Mac |
 
 **Waiting for the owner's decision**
 
-- Political leaders still in the app, their worst lines hidden: Mao, Lenin, Suharto,
-  Mugabe, Khomeini, Khamenei, Raisi, Molotov, Karimov, Pétain, Honecker, Mohammad Reza
-  Pahlavi, Marcos, Salazar, Putin, Lukashenka, Maduro, Netanyahu,
-  Modi and others. Also Sheikh Hasina and Sheikh Mujibur Rahman, whose flagged lines
+- Political leaders still in the app, their worst lines hidden: Suharto,
+  Khamenei, Raisi, Molotov, Karimov, Pétain, Honecker, Mohammad Reza Pahlavi, Marcos,
+  Salazar, Putin, Lukashenka, Maduro, Netanyahu, Modi and others. Also Sheikh Hasina and Sheikh Mujibur Rahman, whose flagged lines
   were left visible on purpose.
-- Others known for crimes or hate: Al Capone, Marquis de Sade, Roman Polanski,
-  Cecil Rhodes, William Shockley, Sung Jae-gi.
-- About 75 invented authors (Captain Thaddeus Brinehart, Dr. Elara Voss...) whose
-  bios read as if they were real people.
 - 21 scene lines a careful reader might object to, and 15 in untranslated French or
   Japanese. Scene lines have no "hidden" state, so these were not touched.
 
 **Known gaps**
 
-- 21 authors have no visible quotes left, mostly because every line was untranslated
+- 19 authors have no visible quotes left, mostly because every line was untranslated
   (Virgil, Ovid, Molière, La Rochefoucauld, Camões, Sor Juana, Lucretius...). They
   deserve English translations.
 - Duplicate authors to merge: Lao Tzu and Laozi, the two T. S. Eliots, the two
