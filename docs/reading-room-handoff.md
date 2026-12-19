@@ -1,6 +1,6 @@
 # Quotely · Reading Room · review of 19 December 2026
 
-Branch `design/quotely-concepts`. Everything is uncommitted and waits for the
+Merged to `master` as 4.0.0. The text below was written before that. Everything is uncommitted and waits for the
 owner's review. Commit messages must not name assistants or co-authors.
 
 Approved references: `reading-room.html` (the design) and

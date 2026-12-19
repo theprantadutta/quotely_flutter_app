@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Quotely store art</title>
+<style>
+@font-face{font-family:Book;src:url(../../assets/fonts/Newsreader-Medium.ttf)}
+@font-face{font-family:UI;src:url(../../assets/fonts/Manrope-SemiBold.ttf)}
+*{box-sizing:border-box;margin:0}body{overflow:hidden;background:#171623}
+#f{position:relative;overflow:hidden}svg{position:absolute;left:0;top:0}
+h1{font-family:Book;font-weight:500;letter-spacing:-.022em;line-height:1.05;text-wrap:balance}
+p{font-family:UI;letter-spacing:-.005em}
+.copy{position:absolute}.device{position:absolute;background:#100e19}
+.device img{display:block;width:100%;height:100%}
+</style><div id="f"></div>
+<script>
+// One valley from morning to a late golden sky. Every frame is a window on it, so the
+// screenshots join up when they sit side by side in the store.
+const A=window.ART,W=A.width,H=A.height,N=A.count,I=A.index,TW=W*N,f=document.querySelector('#f');
+f.style.width=W+'px';f.style.height=H+'px';
+const banner=A.kind==='banner';
+const stops=(...c)=>c.map((x,i)=>[i/(c.length-1),x]);
+const C={top:stops('#FBF6EF','#FCEBDD','#FBDDC9','#F8D0C4'),glow:stops('#FFD3A6','#FDB98B','#F8A283','#F0958A'),
+ r0:stops('#EBA78B','#E09479','#D98373','#CC7C7C'),r1:stops('#C67A70','#B56B69','#A75D68','#9A5A70'),r2:stops('#8A5468','#7A4A64','#6F4462','#654263'),
+ t0:stops('#4C4160','#463D5C','#42375A','#3F3558'),t1:stops('#2B2238','#272034')};
+const grad=(id,s)=>`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" x2="${TW}" y1="0" y2="0">${s.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+const U=banner?H*.9:Math.min(W,H*.62),hz=H*(banner?.86:.8);
+function ridge(k){let p=`M0 ${H}`;for(let x=0;x<=TW+9;x+=U/120){const d=x/U+k*3.7;
+ const y=.10+(2-k)*.085+.045*Math.sin(d*2.3+k)+.028*Math.sin(d*5.1+k*2)+.012*Math.sin(d*13)+.005*Math.sin(d*31);
+ p+=`L${x.toFixed(1)} ${(hz-y*U).toFixed(1)}`}return p+`L${TW+9} ${H}Z`}
+function trees(k){let x=-U*.02,n=0,p=`M0 ${H}`;while(x<TW+U*.1){
+ const base=hz+U*(k?.095:.02)+U*(k?.035:.03)*Math.sin(x/U*(k?1.9:2.7)+k*2),r=Math.abs(Math.sin(n*12.9898+k*4))**1.4,h=U*(k?.06:.035)*(.45+r);
+ const w=h*.4,cx=x+w/2;p+=`L${x.toFixed(1)} ${base.toFixed(1)}`;
+ for(let s=1;s<=3;s++)p+=`L${(cx-w*.5*(1-s/3.2)*.96).toFixed(1)} ${(base-h*s/3.4).toFixed(1)}`+(s<3?`L${(cx-w*.5*(1-s/3.2)*.6).toFixed(1)} ${(base-h*s/3.4).toFixed(1)}`:'');
+ p+=`L${cx.toFixed(1)} ${(base-h).toFixed(1)}`;
+ for(let s=3;s>=1;s--)p+=(s<3?`L${(cx+w*.5*(1-s/3.2)*.6).toFixed(1)} ${(base-h*s/3.4).toFixed(1)}`:'')+`L${(cx+w*.5*(1-s/3.2)*.96).toFixed(1)} ${(base-h*s/3.4).toFixed(1)}`;
+ p+=`L${(x+w).toFixed(1)} ${base.toFixed(1)}`;x+=w*(.72+.5*r);n++}return p+`L${TW+U} ${H}Z`}
+const disc=(x,y,r,c,g)=>`<circle cx="${x}" cy="${y}" r="${r*2.3}" fill="url(#${g})"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const halo=(id,c)=>`<radialGradient id="${id}"><stop offset=".38" stop-color="${c}" stop-opacity=".42"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
+const sx=banner?TW*.5:W,sy=H*(banner?.2:.52),r=U*(banner?.1:.15);
+const bird=(x,y,s)=>`<path d="M${x-s} ${y-s*.45}Q${x-s*.35} ${y-s*.5} ${x} ${y}Q${x+s*.35} ${y-s*.5} ${x+s} ${y-s*.45}" fill="none" stroke="#4C3650" stroke-width="${s*.16}" stroke-linecap="round"/>`;
+const svg=`<svg width="${W}" height="${H}" viewBox="${W*I} 0 ${W} ${H}"><defs>${Object.entries(C).map(([k,s])=>grad(k,s)).join('')}${halo('hs','#F0724E')}
+<linearGradient id="v" x1="0" x2="0" y1="0" y2="1"><stop offset=".28" stop-color="#000"/><stop offset=".82" stop-color="#fff"/></linearGradient><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${TW}" height="${hz}"><rect width="${TW}" height="${hz}" fill="url(#v)"/></mask></defs>
+<rect width="${TW}" height="${H}" fill="url(#top)"/><rect width="${TW}" height="${hz}" fill="url(#glow)" mask="url(#m)"/>
+${disc(sx,sy,r,'#ED6143','hs')}
+${bird(sx+r*1.5,sy-r*1.25,r*.17)}${bird(sx+r*1.95,sy-r*1.5,r*.13)}${bird(sx+r*2.05,sy-r*1.05,r*.12)}
+${[0,1,2].map(k=>`<path d="${ridge(k)}" fill="url(#r${k})"/>`).join('')}${[0,1].map(k=>`<path d="${trees(k)}" fill="url(#t${k})"/>`).join('')}</svg>`;
+const device=(src,x,y,h,ratio,round,o={})=>{const b=h*.0085,w=(h-2*b)*ratio+2*b,R=h*round;return `<div class="device" style="left:${x-w/2}px;top:${y}px;width:${w}px;height:${h}px;padding:${b}px;border-radius:${R}px;box-shadow:0 0 0 ${h*.0012}px #3b334a,0 ${h*.018}px ${h*.05}px rgba(20,10,30,.34);transform:rotate(${o.turn||0}deg)"><img src="${src}" style="border-radius:${R-b}px"></div>`};
+let html=svg;
+if(!banner){const s=Math.min(W*.098,H*.0545),ink='#272034',mute='#5E5369';
+ html+=`<div class="copy" style="left:${W*.07}px;right:${W*.07}px;top:${H*.056}px;text-align:center;color:${ink}"><h1 style="font-size:${s}px">${A.title}</h1><p style="font-size:${s*.36}px;color:${mute};margin-top:${s*.26}px">${A.sub}</p></div>`;
+ const h=Math.min(H*.725,W*.79/A.ratio);html+=device(A.shots[0],W/2,H*.965-h,h,A.ratio,A.round);
+}else{const s=Math.min(W*A.type,H*.2);
+ html+=`<div class="copy" style="left:${W*.06}px;width:${W*.4}px;top:${H*.17}px;color:#272034"><h1 style="font-size:${s}px">${A.title}</h1><p style="font-size:${s*.3}px;color:#5E5369;margin-top:${s*.34}px">${A.sub}</p></div>`;
+ const h=H*A.phone,w=h*A.ratio;
+ html+=device(A.shots[1],W*.765-w*.86,H*.25,h,A.ratio,A.round,{turn:-5})+device(A.shots[2],W*.765+w*.86,H*.25,h,A.ratio,A.round,{turn:5})+device(A.shots[0],W*.765,H*.11,h,A.ratio,A.round)}
+f.innerHTML=html;
+</script></html>

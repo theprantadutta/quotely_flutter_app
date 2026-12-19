@@ -1,21 +1,17 @@
 # Mac handoff: Reading Room, landscape headers and the new launch
 
-19 December 2026. Branch `design/quotely-concepts`, based on
-`76a182ab18a68a5cd75634be87546014dd28de60`. Nothing is committed yet.
+19 December 2026. Merged to `master` for version 4.0.0.
+Store screenshots come last: see `screenshots.md`.
 
 **The Swift here was written on Windows and has never been compiled or run.**
 Treat every iOS item below as unverified until you have seen it on a device.
 
 ## Get the code
 
-If the branch already has `ios/Runner/LaunchScene.swift` and
-`lib/components/thread/chapter_heading.dart`, the changes are in. Otherwise use
-`Quotely-Reading-Room-Final.zip`. Earlier ZIPs are kept for reference only.
+Everything is on `master` (4.0.0+34). No patch or ZIP is needed.
 
 ```sh
-git switch -c design/quotely-concepts-mac 76a182ab18a68a5cd75634be87546014dd28de60
-git apply --check /path/to/reading-room.patch
-git apply --binary /path/to/reading-room.patch
+git switch master && git pull
 flutter pub get
 dart run build_runner build
 flutter analyze

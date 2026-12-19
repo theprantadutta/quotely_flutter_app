@@ -1,6 +1,25 @@
 # iOS work for the next Mac session
 
-**19 December 2026** · Start with the [second redesign and native launch checklist](ios-mac-session/alpine.md). Earlier release notes follow.
+## Next Mac session: ship iOS 4.0.0 (34)
+
+Written on Windows, 19 December 2026. Android 4.0.0 (34) is the Reading Room
+redesign and everything is on `master`. iOS still has the previous design. In
+this order:
+
+1. `git pull`, `flutter pub get`, `dart run build_runner build`, then
+   `flutter analyze` and `flutter test` (533 tests passed on Windows).
+2. Work through [alpine.md](ios-mac-session/alpine.md): the native launch
+   animation, app icons and landscapes. **That Swift has never been compiled.**
+3. Check the widgets against [widget.md](ios-mac-session/widget.md).
+4. Take the iPhone and iPad screenshots and build the store images:
+   [screenshots.md](ios-mac-session/screenshots.md). Light mode only.
+5. Build the IPA for 4.0.0 (34). Use a higher build number if 34 is taken.
+6. In App Store Connect create version 4.0.0: new screenshots, What's New,
+   description and keywords. The Play texts are in
+   `store_listings/play-listing.md`; shorten them to Apple's limits. Submit
+   only when the owner says so.
+
+**19 December 2026** · Start with the [second redesign and native launch checklist](ios-mac-session/alpine.md), then take the [iPhone and iPad store screenshots](ios-mac-session/screenshots.md). Earlier release notes follow.
 
 Start here. Version 3.3.0 (26) was built and tested on Android from Windows,
 where iOS cannot be built. Everything below needs a Mac with **Xcode 26.2 or

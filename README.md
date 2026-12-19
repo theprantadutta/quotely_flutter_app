@@ -1,34 +1,34 @@
 # Quotely
 
 Wisdom, one line at a time. Quotely brings you quotes from thinkers, and lines
-from films, TV shows, anime and games, one at a time, full screen, on a page
-washed in the colour of that day's poster.
+from films, TV shows, anime and games, one at a time, full screen, over a
+quiet mountain lake that follows the light.
 
 [![Download Latest APK](https://img.shields.io/badge/Download-Latest%20APK-brightgreen?style=for-the-badge&logo=android)](https://github.com/theprantadutta/quotely_flutter_app/releases/latest/download/quotely.apk)
 
 <p align="center">
-  <img alt="Today: quote of the day" src="./screenshots/01_today_quote_of_the_day.png" width="30%" />
-  <img alt="Scenes: a line over its poster" src="./screenshots/04_scenes_watch.png" width="30%" />
-  <img alt="True or false?" src="./screenshots/07_true_or_false.png" width="30%" />
+  <img alt="Wisdom, one line at a time" src="./play_store_screenshots/quotely-01.png" width="30%" />
+  <img alt="Lines from the stories you love" src="./play_store_screenshots/quotely-02.png" width="30%" />
+  <img alt="Find your favorite stories" src="./play_store_screenshots/quotely-06.png" width="30%" />
 </p>
 
-## What's new in 3.0
+## What's new in 4.0
 
-A complete redesign ("Spotlight"):
+A complete redesign ("Reading Room"):
 
 - **One line at a time.** Today and Scenes are full-screen feeds you swipe
   through, with Save, Share, More and Ask on a side rail.
-- **An editorial look.** Instrument Serif for the words you read, Schibsted
-  Grotesk for the interface, IBM Plex Mono for small labels, on warm paper.
-- **The day's poster behind every screen**, blurred and washed into the page.
-  Appearance → Background switches between Poster, Glow and Plain.
+- **A reading-room look.** Newsreader for the words you read, Manrope for the
+  interface, IBM Plex Mono for small labels, on warm paper.
+- **A landscape for every tab**, with the sun up in light mode and the moon out
+  in dark mode.
 - **Scenes**: lines from movies, TV, anime, games and cartoons, with posters,
   characters and a spoiler shield.
 - **True or false?**: a daily game of ten facts, each with a false twin; the
   card flips to the answer.
 - **Local first**: everything opens instantly from the device and refreshes
   from the server in the background; the whole library syncs once a day.
-- **New icon, splash and notification icons** in the Paper style.
+- **New open-book logo and an animated launch**, native on Android and iOS.
 
 ## Features
 
@@ -58,21 +58,17 @@ A complete redesign ("Spotlight"):
 ## Screenshots
 
 <p align="center">
-  <img alt="Today" src="./screenshots/01_today_quote_of_the_day.png" width="23%" />
-  <img alt="Today: daily brain food" src="./screenshots/02_today_daily_brain_food.png" width="23%" />
-  <img alt="For you" src="./screenshots/03_for_you.png" width="23%" />
-  <img alt="Scenes: Watch" src="./screenshots/04_scenes_watch.png" width="23%" />
+  <img alt="For you" src="./screenshots/for_you_light.png" width="30%" />
+  <img alt="Scenes: Watch" src="./screenshots/scenes_light.png" width="30%" />
+  <img alt="Scenes: Browse" src="./screenshots/browse_light.png" width="30%" />
+  <img alt="Unsung Legends" src="./screenshots/legends_light.png" width="30%" />
+  <img alt="True or false?" src="./screenshots/facts_light.png" width="30%" />
+  <img alt="Saved" src="./screenshots/saved_light.png" width="30%" />
 </p>
-<p align="center">
-  <img alt="Scenes: Browse" src="./screenshots/05_scenes_browse.png" width="23%" />
-  <img alt="Title page: One Piece" src="./screenshots/06_title_one_piece.png" width="23%" />
-  <img alt="True or false?" src="./screenshots/07_true_or_false.png" width="23%" />
-  <img alt="Saved" src="./screenshots/08_saved.png" width="23%" />
-</p>
-<p align="center">
-  <img alt="People" src="./screenshots/09_people.png" width="23%" />
-  <img alt="Author page: George Orwell" src="./screenshots/10_author_george_orwell.png" width="23%" />
-</p>
+
+Tablet shots are in `tablet_screenshots/`. The store images are built from these
+by `tools/store/render.py`; see `docs/ios-mac-session/screenshots.md` for iPhone
+and iPad.
 
 ## How data flows
 

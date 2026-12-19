@@ -234,12 +234,4 @@ for path in (Path(APP)/'ios/Runner/Assets.xcassets').glob('*/*.png'):
         sync(path,'splash/mark-night.png' if 'dark' in name else 'splash/mark-day.png')
 
 
-# Wide store surfaces keep the wordmark above the ridges and clear of masks.
-for width, height, dest in [
-    (1024, 500, 'quotely-feature-graphic.png'),
-    (1280, 720, 'store/quotely-video-thumbnail-1280x720.png'),
-]:
-    banner = ground(size=width, height=height, banner=True)
-    letters = wordmark(width, round(height*.44), INK)
-    banner.alpha_composite(letters, (0, round(height*.1)))
-    save(banner, dest, rgb=True)
+# The feature graphic and video thumbnail come from tools/store/render.py.
