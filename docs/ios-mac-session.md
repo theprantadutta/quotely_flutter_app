@@ -1,23 +1,29 @@
 # iOS work for the next Mac session
 
-## Next Mac session: ship iOS 4.0.1 (35)
+## iOS 4.0.1 (35), the Reading Room: built on the Mac, 19 December 2026
 
-Written on Windows, 19 December 2026. Android 4.0.0 (34) is the Reading Room
-redesign and everything is on `master`. iOS still has the previous design. In
-this order:
-
-1. `git pull`, `flutter pub get`, `dart run build_runner build`, then
-   `flutter analyze` and `flutter test` (533 tests passed on Windows).
-2. Work through [alpine.md](ios-mac-session/alpine.md): the native launch
-   animation, app icons and landscapes. **That Swift has never been compiled.**
-3. Check the widgets against [widget.md](ios-mac-session/widget.md).
-4. Take the iPhone and iPad screenshots and build the store images:
-   [screenshots.md](ios-mac-session/screenshots.md). Light mode only.
-5. Build the IPA for 4.0.1 (35). Use a higher build number if 35 is taken.
-6. In App Store Connect create version 4.0.1: new screenshots, What's New,
-   description and keywords. The Play texts are in
-   `store_listings/play-listing.md`; shorten them to Apple's limits. Submit
-   only when the owner says so.
+- **Code.** 536 tests pass. `LaunchScene.swift` compiled first time. Checked in
+  the iPhone 17 Pro Max simulator, light mode: the logo holds still, the sunrise
+  plays and fades into the app with no flash. The new icon shows on the Home
+  Screen.
+- **Not checked:** the launch on a real device, on an iPad, in dark mode, in
+  landscape and with Reduce Motion; the widgets; VoiceOver; purchases.
+- **Widget font.** The notes in `widget.md` say Newsreader, but the iOS and
+  Android widgets both still use Instrument Serif. Left as it is.
+- **Store images.** New `ios_screenshots/`, `ipad_screenshots/`, the rendered
+  sets, the header and the search result image. `render.py` now also runs on the
+  Mac's Python 3.9. Set the iPad simulator to Settings > Multitasking >
+  Full-Screen Apps first, or every capture has a resize handle in the corner.
+- **Sizes in App Store Connect.** The main iPhone slot takes 1206 x 2622, so the
+  1320 x 2868 images were scaled for it; the originals are in Media Manager under
+  "iPhone with Dynamic Island (large display)". Very old images were still in the
+  "Face ID (large display)" slot and are removed.
+- **App previews.** `store_listings/app-store-preview/`: iPhone 886 x 1920 and
+  iPad 1200 x 1600, about 23 seconds, silent, real app footage only.
+- **iPhone Duo.** No images yet: its simulator needs a newer iOS runtime than the
+  27.0 installed here.
+- **Content.** Skip lines by politicians and anything on religion or violence when
+  choosing screenshots; the For you feed still serves them.
 
 **19 December 2026** · Start with the [second redesign and native launch checklist](ios-mac-session/alpine.md), then take the [iPhone and iPad store screenshots](ios-mac-session/screenshots.md). Earlier release notes follow.
 

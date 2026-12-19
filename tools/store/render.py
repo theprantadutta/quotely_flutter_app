@@ -10,7 +10,7 @@ screenshots only has to replace the files:
     for_you_light  scenes_light  legends_light
     facts_light    saved_light   browse_light
 """
-import json, os, subprocess, sys, tempfile
+import json, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image
 
@@ -61,20 +61,22 @@ def render(art, out):
     page = HERE / f'.render-{os.getpid()}.html'
     page.write_text((HERE / 'art.html').read_text('utf8').replace(
         '<script>', f'<script>window.ART={json.dumps(art)};</script><script>', 1), 'utf8')
+    tmp = tempfile.mkdtemp()
     try:
-        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-            shot = Path(tmp) / 'shot.png'
-            # Chrome can report a shorter page than its window: render taller, then cut.
-            subprocess.run([chrome(), '--headless=new', '--disable-gpu', '--hide-scrollbars',
-                            '--allow-file-access-from-files', f'--user-data-dir={tmp}/profile',
-                            f'--window-size={w},{h + 200}', '--virtual-time-budget=4000',
-                            f'--screenshot={shot}', page.as_uri()],
-                           check=True, capture_output=True, timeout=120)
-            out.parent.mkdir(parents=True, exist_ok=True)
-            # The stores want no transparency.
-            Image.open(shot).convert('RGB').crop((0, 0, w, h)).save(out, optimize=True)
+        # Not TemporaryDirectory: Python 3.9 on the Mac cannot ignore cleanup errors.
+        shot = Path(tmp) / 'shot.png'
+        # Chrome can report a shorter page than its window: render taller, then cut.
+        subprocess.run([chrome(), '--headless=new', '--disable-gpu', '--hide-scrollbars',
+                        '--allow-file-access-from-files', f'--user-data-dir={tmp}/profile',
+                        f'--window-size={w},{h + 200}', '--virtual-time-budget=4000',
+                        f'--screenshot={shot}', page.as_uri()],
+                       check=True, capture_output=True, timeout=120)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        # The stores want no transparency.
+        Image.open(shot).convert('RGB').crop((0, 0, w, h)).save(out, optimize=True)
     finally:
         page.unlink()
+        shutil.rmtree(tmp, ignore_errors=True)
     print(out.relative_to(ROOT), f'{w}x{h}')
 
 
