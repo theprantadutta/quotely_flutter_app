@@ -33,5 +33,6 @@ Download it from https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymn
 
 YouTube can't replace the file of an existing video: upload a new one and change the link in Play.
 
+- Current video (4.0.0, public since 2026-12-19): https://www.youtube.com/watch?v=RYIetxKeLL4
 - Upload to YouTube (public or unlisted, ads off) with the music credit in the description.
 - Put the `youtube.com/watch?v=` URL in Play Console > Main store listing > Video.
