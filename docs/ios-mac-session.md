@@ -2,6 +2,7 @@
 
 ## iOS 4.0.1 (35), the Reading Room: built on the Mac, 19 December 2026
 
+- **App Store.** Submitted for review 19 December 2026, released automatically on approval.
 - **Code.** 536 tests pass. `LaunchScene.swift` compiled first time. Checked in
   the iPhone 17 Pro Max simulator, light mode: the logo holds still, the sunrise
   plays and fades into the app with no flash. The new icon shows on the Home
