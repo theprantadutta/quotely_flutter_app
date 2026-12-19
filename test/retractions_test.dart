@@ -74,6 +74,18 @@ void main() {
       );
     });
 
+    test('content removed for what it says is not called a misattribution', () {
+      final map = Retractions.parseResponse(
+        '{"quotes":[{"id":"q3","reason":"removed"}],'
+        '"facts":[{"id":"8","reason":"removed"},{"id":"9"}]}',
+      )!;
+      const note =
+          'We’ve removed this from Quotely. It stays in your saved items.';
+      expect(map['quote:q3']!.note(author: 'Someone'), note);
+      expect(map['fact:8']!.note(), note);
+      expect(map['fact:9']!.reason, 'not_accurate');
+    });
+
     test('stored map survives an encode and decode', () {
       final map = Retractions.parseResponse(_body)!;
       final at = DateTime.utc(2026, 11, 17, 10);

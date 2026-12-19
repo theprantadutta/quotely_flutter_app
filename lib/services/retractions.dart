@@ -13,7 +13,8 @@ import 'http_service.dart';
 /// Why the backend hid a quote or fact.
 @immutable
 class Retraction {
-  /// `misattributed`, `not_verified` (quotes) or `not_accurate` (facts).
+  /// `misattributed`, `not_verified` (quotes), `not_accurate` (facts) or
+  /// `removed` (either: hidden for what it says, not for who said it).
   final String reason;
 
   /// Who probably said the quote, when the check could tell.
@@ -45,6 +46,9 @@ class Retraction {
 
   /// The note under a saved item. [author] is who the quote was credited to.
   String note({String? author}) {
+    if (reason == 'removed') {
+      return 'We’ve removed this from Quotely. It stays in your saved items.';
+    }
     if (reason == 'not_accurate') {
       return 'Our fact-check found this isn’t accurate.';
     }
@@ -173,7 +177,11 @@ class Retractions {
       }
       for (final f in facts) {
         if (f is! Map || f['id'] == null) continue;
-        map['fact:${f['id']}'] = const Retraction(reason: 'not_accurate');
+        map['fact:${f['id']}'] = Retraction(
+          reason: f['reason'] is String
+              ? f['reason'] as String
+              : 'not_accurate',
+        );
       }
       return map;
     } catch (_) {

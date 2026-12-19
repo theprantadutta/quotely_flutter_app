@@ -1,9 +1,66 @@
 # Notes for the next Windows session
 
-Start here. This is what the Mac session did between **8 and 11 December
+This is what the Mac session did between **8 and 11 December
 2026**, what state everything is in, and what is still to do. The feature
 plan is in [unsung-legends-plan.md](unsung-legends-plan.md); the iOS-only
 history is in [ios-mac-session.md](ios-mac-session.md).
+
+## 19 December 2026 (Mac): iOS 4.0.1 submitted, whole database audited
+
+**Read this first; the older notes follow.** Details of the iOS release are in
+[ios-mac-session.md](ios-mac-session.md). The audit is explained in the backend
+`README.md`, section "Content audit".
+
+**Why.** For you served an antisemitic line by Bashar al-Assad. The owner does not
+want dictators, terrorists or hateful lines in Quotely. Every quote, fact, author
+bio, scene line, title, story and cached search was read in full, then each flagged
+quote and fact was checked again before anything changed.
+
+**Already live in the production database**
+
+- 13 people deleted with their 122 quotes: Bashar al-Assad, Abu Bakr al-Baghdadi,
+  Adolf Eichmann, Saddam Hussein, Muammar Gaddafi, Kim Il-sung, Kim Jong-il,
+  Kim Jong-un, Augusto Pinochet, Francisco Franco, Enver Hoxha, Slobodan Milosevic,
+  Leopold II of Belgium.
+- 1,118 quotes and 124 facts are hidden, not deleted (1,107 and 6 newly). 12,070
+  quotes and 1,484 facts stay visible.
+- Seven author names, taglines or bios corrected; author and tag counts redone.
+- The CSV backups are only on the Mac, in `Quotely/backups/` next to the two repos.
+
+**To do next**
+
+| # | Step | Who |
+| --- | --- | --- |
+| 1 | Deploy the backend. Until then the blocked list, the import filter, the "unsuitable" check and the People list fix are not running, and the daily 04:45 UTC import is unfiltered. No migration. | Owner |
+| 2 | After the deploy, read whatever the import added between 19 December and the deploy. | Windows or Mac |
+| 3 | Ship the app change in `lib/services/retractions.dart` (a saved quote we removed now says so) with the next release. Older versions say "couldn't confirm ... said this". | Windows or Mac |
+
+**Waiting for the owner's decision**
+
+- Political leaders still in the app, their worst lines hidden: Mao, Lenin, Suharto,
+  Mugabe, Khomeini, Khamenei, Raisi, Molotov, Karimov, Pétain, Honecker, Mohammad Reza
+  Pahlavi, Marcos, Salazar, Putin, Lukashenka, Maduro, Netanyahu,
+  Modi and others. Also Sheikh Hasina and Sheikh Mujibur Rahman, whose flagged lines
+  were left visible on purpose.
+- Others known for crimes or hate: Al Capone, Marquis de Sade, Roman Polanski,
+  Cecil Rhodes, William Shockley, Sung Jae-gi.
+- About 75 invented authors (Captain Thaddeus Brinehart, Dr. Elara Voss...) whose
+  bios read as if they were real people.
+- 21 scene lines a careful reader might object to, and 15 in untranslated French or
+  Japanese. Scene lines have no "hidden" state, so these were not touched.
+
+**Known gaps**
+
+- 21 authors have no visible quotes left, mostly because every line was untranslated
+  (Virgil, Ovid, Molière, La Rochefoucauld, Camões, Sor Juana, Lucretius...). They
+  deserve English translations.
+- Duplicate authors to merge: Lao Tzu and Laozi, the two T. S. Eliots, the two
+  Tolkiens, the two Hegels.
+- Cut-off bios: Al Pacino, Ambrose Bierce, Coco Chanel, George Marshall, Isaac
+  Bashevis Singer, John Quincy Adams, Margaret Atwood, Martin Scorsese. Jane Goodall,
+  Jimmy Carter and Ratan Tata are described as living.
+- Many lines under famous names sound invented or misattributed. The audit did not
+  check sources, only what the lines say.
 
 ## To do next (in this order)
 
