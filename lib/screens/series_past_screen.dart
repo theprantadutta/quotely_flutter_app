@@ -41,6 +41,7 @@ class _SeriesPastScreenState extends State<SeriesPastScreen> {
       );
     }
     return ThreadPage(
+      section: JournalSection.saved,
       title: series.pastTitle,
       subtitle: series.tagline,
       body: SeriesPastList(series: series),

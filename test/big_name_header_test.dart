@@ -61,8 +61,8 @@ void main() {
     final short = BigNameHeader.fitSize('Rumi', base, 320);
     final long = BigNameHeader.fitSize('Johann Wolfgang von Goethe', base, 320);
     expect(short, greaterThan(long));
-    expect(short, lessThanOrEqualTo(84));
-    expect(long, greaterThanOrEqualTo(34));
+    expect(short, lessThanOrEqualTo(44));
+    expect(long, greaterThanOrEqualTo(28));
   });
 
   testWidgets('the fact is muted and the link takes the accent', (
@@ -91,7 +91,10 @@ void main() {
       // A phone with the keyboard still up as the page opens.
       await tester.pumpWidget(
         MaterialApp(
-          theme: buildQuotelyTheme(Brightness.light, const AppearanceSettings()),
+          theme: buildQuotelyTheme(
+            Brightness.light,
+            const AppearanceSettings(),
+          ),
           home: Scaffold(
             body: Center(
               child: SizedBox(

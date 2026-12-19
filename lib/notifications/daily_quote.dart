@@ -136,7 +136,7 @@ abstract final class DailyQuote {
       importance: Importance.high,
       priority: Priority.high,
       icon: '@drawable/ic_notification',
-      color: const Color(0xFFA5492B), // QBrand.accent
+      color: const Color(0xFFA33D39), // QBrand.accent
       styleInformation: BigTextStyleInformation(body),
     ),
     iOS: const DarwinNotificationDetails(),

@@ -190,6 +190,54 @@ void main() {
       expect(_logged('series_card_opened'), hasLength(1));
     });
 
+    testWidgets('Legends leaves both swipe directions to Today', (
+      tester,
+    ) async {
+      _screen(tester, const Size(360, 780));
+      final entry = _entry(today: 0);
+      final pager = PageController(initialPage: 1);
+      addTearDown(pager.dispose);
+      await tester.pumpWidget(
+        _app(
+          Scaffold(
+            body: Center(
+              child: SizedBox(
+                height: 520,
+                child: PageView(
+                  controller: pager,
+                  scrollDirection: Axis.vertical,
+                  children: [
+                    const Text('Before'),
+                    SeriesTodayCard.story(series: kUnsungLegends, entry: entry),
+                    const Text('After'),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await _settle(tester);
+      expect(
+        find.descendant(
+          of: find.byType(SeriesTodayCard),
+          matching: find.byType(SingleChildScrollView),
+        ),
+        findsNothing,
+      );
+      expect(find.text('NOW'), findsOneWidget);
+      expect(find.text(entry.nowLine).hitTestable(), findsOneWidget);
+      expect(find.text('Read their story').hitTestable(), findsOneWidget);
+      await tester.drag(find.text(entry.nowLine), const Offset(0, -340));
+      await tester.pumpAndSettle();
+      expect(pager.page, 2);
+      pager.jumpToPage(1);
+      await tester.pumpAndSettle();
+      await tester.drag(find.text(entry.thenLine), const Offset(0, 340));
+      await tester.pumpAndSettle();
+      expect(pager.page, 0);
+    });
+
     testWidgets('quote card: the day quote under This week’s legend', (
       tester,
     ) async {

@@ -116,6 +116,7 @@ class MessageBubble extends ConsumerWidget {
         onReveal: () =>
             ref.read(revealedSpoilersProvider.notifier).reveal(scene.id),
         radius: BorderRadius.circular(12),
+        alignment: AlignmentDirectional.centerStart,
         child: entry,
       );
     }
@@ -398,6 +399,9 @@ class SpoilerBubble extends StatelessWidget {
   final bool hidden;
   final VoidCallback onReveal;
   final BorderRadius radius;
+
+  /// Where the line and the pill sit: the side the lines around them start.
+  final AlignmentGeometry alignment;
   final Widget child;
 
   const SpoilerBubble({
@@ -405,6 +409,7 @@ class SpoilerBubble extends StatelessWidget {
     required this.hidden,
     required this.onReveal,
     required this.radius,
+    this.alignment = Alignment.center,
     required this.child,
   });
 
@@ -427,7 +432,7 @@ class SpoilerBubble extends StatelessWidget {
               )
             : child;
         return Stack(
-          alignment: Alignment.center,
+          alignment: alignment,
           children: [
             // Blocks the title chip and long-press while hidden.
             // Wide and tall enough for the pill even when the line is very
@@ -455,7 +460,8 @@ class SpoilerBubble extends StatelessWidget {
                       HapticFeedback.lightImpact();
                       onReveal();
                     },
-                    child: Center(
+                    child: Align(
+                      alignment: alignment,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 14,

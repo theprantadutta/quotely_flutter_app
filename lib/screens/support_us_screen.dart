@@ -298,6 +298,7 @@ class _SupportUsScreenState extends State<SupportUsScreen> {
     );
 
     return ThreadPage(
+      section: JournalSection.support,
       title: _isSupporter ? null : 'Support Quotely',
       bottom: selected == null
           ? null
@@ -307,7 +308,7 @@ class _SupportUsScreenState extends State<SupportUsScreen> {
               onPressed: () => _buyProduct(selected),
             ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
           if (_isSupporter)
             SupporterLetter(since: _supporterSince)
@@ -332,25 +333,22 @@ class _SupportUsScreenState extends State<SupportUsScreen> {
               const SizedBox(height: 4),
               Center(
                 child: Text(
-                  'One-time. No subscription. Thanked properly.',
+                  'One-time purchase. No subscription.',
                   style: context.qt.label.copyWith(fontWeight: FontWeight.w600),
                 ),
               ),
             ],
           ],
           const SizedBox(height: 28),
-          Text(
+          SectionOverline(
             _isSupporter ? 'Another way to help' : 'Other ways to help',
-            style: context.qt.overline,
           ),
-          const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
                 child: SecondaryButton(
                   label: 'Rate the app',
                   icon: Icons.star_rounded,
-                  filled: true,
                   onPressed: () => openStoreReviewPage(source: 'support'),
                 ),
               ),
@@ -359,7 +357,6 @@ class _SupportUsScreenState extends State<SupportUsScreen> {
                 child: SecondaryButton(
                   label: 'Tell a friend',
                   icon: kShareIcon,
-                  filled: true,
                   onPressed: () => _shareApp(context),
                 ),
               ),
@@ -397,7 +394,7 @@ class _Invitation extends StatelessWidget {
         const SizedBox(height: 8),
         Entrance(
           child: Text(
-            'Made by one person, free for everyone.',
+            'Help keep Quotely free for everyone.',
             style: qt.quoteSpotlight.copyWith(color: t.ink),
           ),
         ),
@@ -432,10 +429,9 @@ class _MakerMessage extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(left: 4),
                 child: Text(
-                  'Hey! I build Quotely on my own. No ads, no tracking, no '
-                  'paywall, and it will stay that way. If it has given you a '
-                  'good moment, you can give one back. Every supporter gets '
-                  'a proper thank-you.',
+                  'I build Quotely on my own. If a line here has stayed with you, '
+                  'a one-time contribution helps me keep the app free. '
+                  'You already have access to every feature.',
                   style: context.qt.quoteBody,
                 ),
               ),
@@ -474,13 +470,15 @@ class _TierCard extends StatelessWidget {
       child: Pressable(
         onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
+          duration: context.reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 180),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: selected ? t.ink.withValues(alpha: 0.06) : null,
+            color: selected ? t.accSoft : t.surf,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: selected ? t.ink : t.line,
+              color: selected ? t.acc : t.line,
               width: selected ? 1.4 : 1,
             ),
           ),

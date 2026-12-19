@@ -241,6 +241,7 @@ class _TitleDetailScreenState extends ConsumerState<TitleDetailScreen> {
         : _lines;
 
     return ThreadPage(
+      section: JournalSection.scenes,
       trailing: detail == null
           ? null
           : CircleIconButton(
@@ -339,24 +340,27 @@ class _TitleDetailScreenState extends ConsumerState<TitleDetailScreen> {
                     ),
                   ),
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 22),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   sliver: SliverList.separated(
                     itemCount: lines.length,
-                    separatorBuilder: (_, _) => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 18),
-                      child: Divider(height: 1, color: context.q.line),
-                    ),
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, i) {
                       final l = lines[i];
                       return Entrance(
                         key: ValueKey(l.id),
                         index: i % 8,
-                        child: MessageBubble(
-                          message: ThreadMessage.fromScene(l),
-                          showAvatar: false,
-                          showTitleChip: false,
-                          variant: BubbleVariant.regular,
-                          senderLabel: _senderLabel(l, isSpoilerHidden(ref, l)),
+                        child: QCard(
+                          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+                          child: MessageBubble(
+                            message: ThreadMessage.fromScene(l),
+                            showAvatar: false,
+                            showTitleChip: false,
+                            variant: BubbleVariant.regular,
+                            senderLabel: _senderLabel(
+                              l,
+                              isSpoilerHidden(ref, l),
+                            ),
+                          ),
                         ),
                       );
                     },
@@ -431,59 +435,61 @@ class _Characters extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.q;
     return SizedBox(
-      height: 112,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-        itemCount: characters.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 12),
-        itemBuilder: (context, i) {
-          final c = characters[i];
-          final isSelected = c.id == selected;
-          return Semantics(
-            selected: isSelected,
-            button: true,
-            label: 'Show lines by ${c.name}',
-            excludeSemantics: true,
-            child: Pressable(
-              onTap: () => onTap(c),
-              child: SizedBox(
-                width: 64,
-                child: Column(
-                  children: [
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      padding: const EdgeInsets.all(2),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: isSelected ? t.ink : Colors.transparent,
-                          width: 2,
+      height: textRowHeight(context, 112, 40),
+      child: RowEdgeFade(
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          itemCount: characters.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 12),
+          itemBuilder: (context, i) {
+            final c = characters[i];
+            final isSelected = c.id == selected;
+            return Semantics(
+              selected: isSelected,
+              button: true,
+              label: 'Show lines by ${c.name}',
+              excludeSemantics: true,
+              child: Pressable(
+                onTap: () => onTap(c),
+                child: SizedBox(
+                  width: 64,
+                  child: Column(
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: isSelected ? t.ink : Colors.transparent,
+                            width: 2,
+                          ),
+                        ),
+                        child: QAvatar(
+                          name: c.name,
+                          imageUrl: c.avatarUrl,
+                          size: 44,
                         ),
                       ),
-                      child: QAvatar(
-                        name: c.name,
-                        imageUrl: c.avatarUrl,
-                        size: 44,
+                      const SizedBox(height: 5),
+                      Text(
+                        c.name,
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.qt.caption.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: t.ink,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      c.name,
-                      maxLines: 2,
-                      textAlign: TextAlign.center,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.qt.caption.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: t.ink,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

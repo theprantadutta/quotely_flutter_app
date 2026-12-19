@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quotely · Choose a logo</title>
+<style>
+@font-face{font-family:UI;font-weight:500;src:url(../assets/fonts/Manrope-Medium.ttf)}
+@font-face{font-family:UI;font-weight:800;src:url(../assets/fonts/Manrope-ExtraBold.ttf)}
+@font-face{font-family:Book;src:url(../assets/fonts/Newsreader-Medium.ttf)}
+*{box-sizing:border-box}
+body{margin:0;background:#F1ECE5;color:#272034;font:500 15px/1.5 UI}
+header{padding:40px 5vw 8px;max-width:1500px;margin:auto}
+h1{font:500 46px/1.1 Book;margin:0 0 8px;letter-spacing:-.6px}
+p{margin:0;color:#655E70;max-width:62ch}
+.wrap{max-width:1500px;margin:auto;padding:24px 5vw 60px;display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:36px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card{all:unset;cursor:pointer;background:#FFFDF9;border-radius:26px;padding:18px;border:2px solid #E3DBD6;transition:border-color .2s,transform .2s;display:block}
+.card:hover{transform:translateY(-2px)}
+.card:focus-visible{outline:3px solid #A33D39;outline-offset:3px}
+.card.on{border-color:#A33D39}
+.pair{display:flex;gap:12px}
+.tile{border-radius:23%;overflow:hidden;flex:1;aspect-ratio:1;box-shadow:0 5px 14px #27203422}
+svg{display:block;width:100%;height:100%}
+.card h2{font:800 17px/1.2 UI;margin:16px 0 4px;display:flex;gap:9px;align-items:baseline}
+.card h2 i{font:500 22px Book;color:#A33D39}
+.card small{color:#655E70;font-size:13.5px;line-height:1.45;display:block}
+.sizes{display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid #E3DBD6}
+.sizes>*{border-radius:23%;overflow:hidden;flex:none}
+.bar{margin-left:auto;background:#272034;border-radius:20px!important;padding:5px 11px;display:flex;gap:6px;align-items:center;color:#fff;font-size:11px}
+.bar span{width:15px;height:15px}
+aside{position:sticky;top:20px}
+.phone{position:relative;width:300px;height:640px;border-radius:40px;overflow:hidden;margin:auto;background:#FAF6F0;border:7px solid #272034}
+.phone.night{background:#171623}
+.phone>*{position:absolute}
+.home,.app,.splash{inset:0}
+.home{background:linear-gradient(160deg,#c8b8cf,#8f6fb0);display:grid;grid-template-columns:repeat(4,1fr);gap:22px 16px;align-content:end;padding:26px 22px 40px}
+.home div{aspect-ratio:1;border-radius:24%;background:#ffffff55;overflow:hidden}
+.mark{left:50%;top:50%;width:170px;height:170px;margin:-100px 0 0 -85px}
+.land{left:0;right:0;bottom:0;height:56%;background-size:auto 100%;background-position:center bottom;transform:translateY(100%)}
+.app{text-align:center;padding-top:150px;opacity:0;font:27px/1.15 Book;background:#FAF6F0;color:#272034}
+.night .app{background:#171623;color:#FCF5EC}
+.app b{display:block;font:800 13px UI;margin-top:26px}
+.app:after{content:'';position:absolute;left:0;right:0;bottom:120px;height:165px;background:var(--lake) center/auto 100%}
+.row{display:flex;gap:8px;justify-content:center;margin:16px 0 0;flex-wrap:wrap}
+.row button{font:800 13.5px UI;border:0;border-radius:30px;padding:12px 18px;background:#fffdf9;color:#272034;cursor:pointer}
+.row button:first-child{background:#A33D39;color:#fff}
+.now{text-align:center;font:500 24px Book;margin:0 0 14px}
+.play .home{animation:out .35s .5s both}
+.play .splash{animation:in .3s .5s both}
+.play .mark{animation:pop .55s .7s cubic-bezier(.2,1.5,.4,1) both,lift .8s 1.6s cubic-bezier(.16,.84,.3,1) forwards}
+.play .land{animation:rise .85s 1.6s cubic-bezier(.16,.84,.3,1) both}
+.play .app{animation:in .35s 2.6s both}
+.splash{background:inherit}
+@keyframes out{to{opacity:0;transform:scale(1.1)}}
+@keyframes in{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.6) translateY(16px)}to{opacity:1;transform:none}}
+@keyframes lift{to{transform:translateY(-70px)}}
+@keyframes rise{to{transform:none}}
+@media(max-width:980px){.wrap{grid-template-columns:1fr}aside{position:static}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+<header><h1>Choose the Quotely logo</h1>
+<p>Click a logo to see its launch on the phone. Then tell me the letter, or mix them, like “E with the colours of G”.</p></header>
+<div class="wrap"><div class="grid"></div>
+<aside><p class="now"></p><div class="phone"><div class="home"></div><div class="splash"><div class="land"></div><div class="mark"></div></div><div class="app">Composers combine<br>notes, that’s all.<b>Igor Stravinsky</b></div></div>
+<div class="row"><button id="again">Play launch</button><button id="theme">Night</button></div></aside></div>
+<script>
+// One stroke of the opening quote, 110 wide x 228 tall, from Instrument Serif.
+const S='M54 228Q29 228 14.500 210Q0 192 0 161Q0 115 20.500 77Q41 39 87 6Q99-3 106 2Q110 5 110 10.500Q110 16 103 21Q69 50 59.500 65.500Q50 81 50 98Q50 116 58 125.500Q66 135 76 141.500Q86 148 94 157Q102 166 102 184Q102 202 89.500 215Q77 228 54 228Z'
+const quote=(x,y,w,f)=>{const k=w/260;return`<g transform="translate(${x-w/2} ${y}) scale(${k})" fill="${f}"><path d="${S}"/><path transform="translate(150 0)" d="${S}"/></g>`}
+const one=(x,y,h)=>`translate(${x-55*h/228} ${y}) scale(${h/228})`
+const P={day:{paper:'#FAF6F0',ink:'#272034',sun:'#ED6143',a:'#E28D72',b:'#AF6264',c:'#754860',d:'#272034',w:'#89B8B2',top:'#FAF6F0',low:'#FFC79C',acc:'#A33D39',coral:'#ED6143',cream:'#FFF6EA'},
+ night:{paper:'#171623',ink:'#FCF5EC',sun:'#FFE9C7',a:'#946781',b:'#62527C',c:'#40395C',d:'#0F0E19',w:'#53416B',top:'#171623',low:'#6A4F78',acc:'#FFB39C',coral:'#3A2438',cream:'#FFB39C'}}
+let uid=0
+const sky=(p,a=p.top,b=p.low)=>{const i='g'+uid++;return`<defs><linearGradient id="${i}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset=".75" stop-color="${b}"/></linearGradient></defs><rect width="100" height="100" fill="url(#${i})"/>`}
+const ridges=(p,y=0)=>`<g transform="translate(0 ${y})"><path fill="${p.a}" d="M0 66C10 58 18 55 27 59S42 71 52 70 70 58 80 56 94 58 100 61V130H0Z"/><path fill="${p.b}" d="M0 70C12 66 22 68 32 74S52 80 62 76 84 65 100 70V130H0Z"/><path fill="${p.c}" d="M0 79C16 74 28 80 42 84S78 84 100 76V130H0Z"/></g>`
+// each: name, note, tile(p) full icon, mark(p) art alone, mono(f) silhouette
+const L=[
+['Sunrise','The current idea, redrawn: the quote above soft hills instead of sharp ones.',
+ p=>sky(p)+`<circle cx="64" cy="63" r="11" fill="${p.sun}"/>`+ridges(p,3)+quote(50,18,38,p.ink),p=>quote(50,30,46,p.ink),f=>quote(50,17,76,f)],
+['Reflection','The quote stands on the lake and the water carries its reflection.',
+ p=>sky(p)+`<rect y="57" width="100" height="43" fill="${p.w}"/>`+refl(p),p=>refl(p),f=>quote(50,17,76,f)],
+['Q at dawn','A ring that is both a Q and a window on the sunrise. Its tail is a quote stroke.',
+ p=>`<rect width="100" height="100" fill="${p.paper}"/>`+ring(p),p=>ring(p),f=>`<circle cx="47" cy="46" r="33" fill="none" stroke="${f}" stroke-width="12"/><path fill="${f}" transform="rotate(180 76 74) ${one(76,50,48)}" d="${S}"/>`],
+['Open book','The sun comes up between two pages. Reading and daybreak in one shape.',
+ p=>sky(p)+book(p),p=>book(p),f=>book({sun:f,ink:f,c:f,paper:f},1)],
+['Landscape stroke','One bold quote stroke, cut like a window, with the whole scene inside it.',
+ p=>`<rect width="100" height="100" fill="${p.paper}"/>`+win(p),p=>win(p),f=>`<path fill="${f}" transform="${one(50,4,92)}" d="${S}"/>`],
+['Postcard','A speech bubble holding the view. Says “a line from somewhere” at a glance.',
+ p=>`<rect width="100" height="100" fill="${p.coral}"/>`+bubble(p),p=>bubble(p),f=>bubble({},f)],
+['Bold mark','No picture, only the quote, large on coral. The easiest to spot and read.',
+ p=>`<rect width="100" height="100" fill="${p.coral}"/>`+quote(50,26,56,p.cream),p=>quote(50,28,52,p.coral=='#ED6143'?p.coral:p.cream),f=>quote(50,17,76,f)],
+['Twin suns','The bowls of the quote become two suns setting into the water.',
+ p=>sky(p)+twin(p),p=>twin(p,1),f=>twin({ink:f,sun:f,w:f},1,1)]]
+function refl(p){const i='r'+uid++,bars=[0,1,2,3,4,5].map(n=>`<rect x="0" y="${59+n*5.2}" width="100" height="${3.9-n*.45}"/>`).join('');return quote(50,19,43,p.ink)+`<clipPath id="${i}">${bars}</clipPath><g clip-path="url(#${i})" opacity=".55"><g transform="matrix(1 0 0 -1 0 114.500)">${quote(50,19,43,p.ink)}</g></g><path d="M18 57.200H82" stroke="${p.sun}" stroke-width="1.600" stroke-linecap="round"/>`}
+function ring(p){const i='q'+uid++;return`<clipPath id="${i}"><circle cx="48" cy="47" r="28"/></clipPath><g clip-path="url(#${i})">${sky(p,p.top,p.low)}<circle cx="48" cy="47" r="11" fill="${p.sun}"/>${ridges(p,-14)}</g><circle cx="48" cy="47" r="28" fill="none" stroke="${p.ink}" stroke-width="7.500"/><g transform="rotate(180 70 70)"><path fill="${p.acc}" stroke="${p.paper}" stroke-width="14" paint-order="stroke" transform="${one(70,53,36)}" d="${S}"/></g>`}
+function book(p,m){const l='M50 47C42 38 27 36 14 41V73C27 68 42 70 50 79Z';return`<circle cx="50" cy="38" r="17" fill="${p.sun}"/><g stroke="${m?'#272034':'none'}" stroke-width="${m?3.5:0}"><path d="${l}" fill="${p.ink}"/><path d="${l}" transform="matrix(-1 0 0 1 100 0)" fill="${p.ink}"/></g>`+(m?'':`<path d="${l}" transform="matrix(-1 0 0 1 100 0)" fill="${p.c}" opacity=".55"/><path d="M50 47V79" stroke="${p.paper}" stroke-width="1.600"/>`)}
+function win(p){const i='w'+uid++;return`<clipPath id="${i}"><path transform="${one(51,12,76)}" d="${S}"/></clipPath><g clip-path="url(#${i})">${sky(p,p.low,p.low)}<circle cx="49" cy="55" r="8.500" fill="${p.sun}"/>${ridges(p,-3)}<path fill="${p.d}" d="M0 90C30 80 60 92 100 84V100H0Z"/><rect width="100" height="45" fill="${p.a}"/><rect width="100" height="30" fill="${p.b}"/><rect width="100" height="20" fill="${p.c}"/></g>`}
+function bubble(p,f){const b='M28 20H72Q84 20 84 32V58Q84 70 72 70H46L30 84Q27 86 27 82V70Q16 69 16 58V32Q16 20 28 20Z';if(f)return`<path fill="${f}" d="${b}"/>`;const i='b'+uid++;return`<clipPath id="${i}"><path d="${b}"/></clipPath><path d="${b}" fill="${p.paper}" stroke="${p.paper}" stroke-width="5" stroke-linejoin="round"/><g clip-path="url(#${i})">${sky(p)}<circle cx="58" cy="44" r="10" fill="${p.sun}"/>${ridges(p,-18)}</g>`}
+function twin(p,bare,m){const s=x=>`<circle cx="${x}" cy="58" r="13"/><path d="M${x-13} 58C${x-13} 38 ${x-4} 25 ${x+11} 18Q${x+15} 16 ${x+14} 20C${x+4} 28 ${x-1} 36 ${x} 46Z"/>`;const i='t'+uid++;return`<clipPath id="${i}"><rect width="100" height="60"/></clipPath><g clip-path="url(#${i})" fill="${m?p.ink:p.sun}">${s(32)}${s(66)}</g>`+(bare?'':`<rect y="60" width="100" height="40" fill="${p.d}"/>`)+[0,1,2,3].map(n=>`<g fill="${p.sun}" opacity="${m?1:.95-n*.18}"><rect x="${32-12+n*2.200}" y="${63.500+n*5}" width="${24-n*4.400}" height="2.600" rx="1.300"/><rect x="${66-12+n*2.200}" y="${63.500+n*5}" width="${24-n*4.400}" height="2.600" rx="1.300"/></g>`).join('')}
+const svg=x=>`<svg viewBox="0 0 100 100" aria-hidden="true">${x}</svg>`,$=q=>document.querySelector(q)
+let pick=0,mode='day'
+$('.grid').innerHTML=L.map(([n,d,t,m,o],i)=>`<button class="card" data-i="${i}"><div class="pair"><div class="tile">${svg(t(P.day))}</div><div class="tile">${svg(t(P.night))}</div></div><h2><i>${'ABCDEFGH'[i]}</i>${n}</h2><small>${d}</small><div class="sizes"><div style="width:48px;height:48px">${svg(t(P.day))}</div><div style="width:32px;height:32px">${svg(t(P.day))}</div><div style="width:20px;height:20px">${svg(t(P.day))}</div><div class="bar"><span>${svg(o('#fff'))}</span>12:30</div></div></button>`).join('')
+function play(){const l=L[pick],p=P[mode],f=$('.phone');f.className='phone '+(mode=='night'?'night':'');document.documentElement.style.setProperty('--lake',`url(../assets/brand/app/lake-${mode}.png)`)
+ $('.home').innerHTML='<div></div>'.repeat(9)+`<div style="background:none">${svg(l[2](p))}</div>`+'<div></div>'.repeat(6)
+ $('.mark').innerHTML=svg(l[3](p));$('.land').style.backgroundImage=`url(../assets/brand/app/lake-${mode}.png)`
+ $('.now').textContent='ABCDEFGH'[pick]+' · '+l[0];document.querySelectorAll('.card').forEach((c,i)=>c.classList.toggle('on',i==pick));void f.offsetWidth;f.classList.add('play')}
+document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{pick=+c.dataset.i;play()})
+$('#again').onclick=play
+$('#theme').onclick=e=>{mode=mode=='day'?'night':'day';e.target.textContent=mode=='day'?'Night':'Day';play()}
+play()
+</script></html>

@@ -109,57 +109,210 @@ class _StoryCard extends StatelessWidget {
     final t = context.q;
     final qt = context.qt;
     final subject = entry.subject;
-    // Big type scales a little with the system setting, like the Spotlight
-    // line; the rest scales fully and scrolls if it must.
-    final clamp = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
-    final headline = entry.headline;
-
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SeriesSubjectRow(subject: subject, nameScaler: clamp),
-        if (headline.isNotEmpty) ...[
-          const SizedBox(height: 22),
-          Text(
-            headline,
-            style: qt.quoteSpotlight.copyWith(
-              fontSize: qt.quoteSpotlight.fontSize! * 0.66,
-              height: 1.12,
-            ),
-            textScaler: clamp,
-          ),
-        ],
-        const SizedBox(height: 20),
-        SeriesThenNow(entry: entry),
-      ],
-    );
-
+    // One gesture owner: the vertical PageView. The story route carries
+    // the full article. Prioritize the two milestones over the teaser.
     return Semantics(
       container: true,
+      button: true,
+      onTap: onOpen,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onOpen,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(26, 24, 76, 36),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                series.storyEyebrow.toUpperCase(),
-                style: qt.overline.copyWith(color: t.ink),
+        excludeFromSemantics: true,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final scale = MediaQuery.textScalerOf(context).scale(15) / 15;
+            final compact = box.maxHeight / scale < 490;
+            final tiny = box.maxHeight < 290;
+            final milestones = [
+              if (entry.thenLine.isNotEmpty) ('Then', entry.thenLine),
+              if (entry.nowLine.isNotEmpty) ('Now', entry.nowLine),
+            ];
+            return Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: tiny ? 0 : 8,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 530),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: t.surf,
+                      border: Border.all(color: t.line),
+                      borderRadius: BorderRadius.circular(26),
+                    ),
+                    padding: EdgeInsets.all(
+                      tiny
+                          ? 10
+                          : compact
+                          ? 16
+                          : 22,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (!tiny) ...[
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.auto_stories_outlined,
+                                size: 18,
+                                color: t.acc,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  series.storyEyebrow.toUpperCase(),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: qt.overline.copyWith(color: t.acc),
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: compact ? 10 : 18),
+                        ],
+                        Flexible(
+                          flex: 3,
+                          child: Row(
+                            children: [
+                              if (!tiny) ...[
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(14),
+                                  child: QNetworkImage(
+                                    url: subject.imageUrl,
+                                    width: compact ? 48 : 66,
+                                    height: compact ? 58 : 76,
+                                    initials: initialsOf(subject.name),
+                                    initialsSize: 20,
+                                  ),
+                                ),
+                                const SizedBox(width: 14),
+                              ],
+                              Expanded(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Flexible(
+                                      flex: 3,
+                                      child: Text(
+                                        subject.name,
+                                        style: qt.quoteHero.copyWith(
+                                          fontSize: compact ? 20 : 22,
+                                        ),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    if (!tiny &&
+                                        scale <= 1.35 &&
+                                        subject.caption.isNotEmpty)
+                                      Flexible(
+                                        child: Text(
+                                          subject.caption.toUpperCase(),
+                                          style: qt.overline,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (!compact && entry.headline.isNotEmpty)
+                          Flexible(
+                            flex: 4,
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 14),
+                              child: _WholeLines(
+                                entry.headline,
+                                style: qt.quoteBody,
+                              ),
+                            ),
+                          ),
+                        if (!tiny)
+                          Divider(height: compact ? 18 : 30, color: t.line),
+                        for (final milestone in milestones)
+                          Flexible(
+                            flex: 3,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 5),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  SizedBox(
+                                    width: scale > 1.25 ? 68 : 52,
+                                    child: Text(
+                                      milestone.$1.toUpperCase(),
+                                      style: qt.overline.copyWith(
+                                        color: t.acc,
+                                        height: 1.8,
+                                      ),
+                                      maxLines: 1,
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: _WholeLines(
+                                      milestone.$2,
+                                      style: qt.body.copyWith(
+                                        color: t.ink,
+                                        height: 1.3,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        SizedBox(height: tiny ? 2 : 12),
+                        PrimaryButton(
+                          label: series.readStoryLabel,
+                          onPressed: onOpen,
+                          icon: Icons.arrow_forward_rounded,
+                          height: 48,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
-              const SizedBox(height: 22),
-              Flexible(child: SingleChildScrollView(child: content)),
-              const SizedBox(height: 24),
-              SeriesLink(label: series.readStoryLabel, onTap: onOpen),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
   }
+}
+
+/// Up to four lines, and never part of one: when the space is short the text
+/// ends with an ellipsis on the last line that fits.
+class _WholeLines extends StatelessWidget {
+  final String text;
+  final TextStyle style;
+  const _WholeLines(this.text, {required this.style});
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final line =
+          MediaQuery.textScalerOf(context).scale(style.fontSize ?? 15) *
+          (style.height ?? 1.3);
+      final fits = box.maxHeight.isFinite
+          ? ((box.maxHeight + .5) / line).floor()
+          : 4;
+      return Text(
+        text,
+        style: style,
+        maxLines: fits.clamp(1, 4),
+        overflow: TextOverflow.ellipsis,
+      );
+    },
+  );
 }
 
 /// Photo (initials when there is none), name, and "FIELD · YEARS".
@@ -242,7 +395,10 @@ class SeriesThenNow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(rows[i].$1.toUpperCase(), style: qt.overline),
+                  Text(
+                    rows[i].$1.toUpperCase(),
+                    style: qt.overline.copyWith(color: t.acc),
+                  ),
                   const SizedBox(height: 4),
                   Text(
                     rows[i].$2,

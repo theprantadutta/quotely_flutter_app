@@ -84,7 +84,9 @@ class _SupporterSealState extends State<SupporterSeal>
             decoration: BoxDecoration(shape: BoxShape.circle, color: t.bg),
             child: ClipOval(
               child: Image.asset(
-                'assets/brand/app/avatar-256.png',
+                context.q.isDark
+                    ? 'assets/brand/app/avatar-night.png'
+                    : 'assets/brand/app/avatar-256.png',
                 fit: BoxFit.cover,
               ),
             ),
@@ -123,7 +125,8 @@ class SupporterLetter extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 8),
+        // Room for the glow, which the list would otherwise cut off.
+        const SizedBox(height: 48),
         step(const Center(child: SupporterSeal())),
         const SizedBox(height: 28),
         step(
@@ -131,7 +134,7 @@ class SupporterLetter extends StatelessWidget {
             child: Text(
               supporterEyebrow(since).toUpperCase(),
               textAlign: TextAlign.center,
-              style: qt.overline,
+              style: qt.overline.copyWith(color: t.acc),
             ),
           ),
         ),
@@ -152,13 +155,10 @@ class SupporterLetter extends StatelessWidget {
         step(
           QCard(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
-            color: t.surf.withValues(alpha: 0.72),
-            radius: 22,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('A note from Pranta', style: qt.overline),
-                const SizedBox(height: 12),
+                const SectionOverline('A note from Pranta'),
                 Text(
                   'Quotely is made by one person, and it stays free, ad-free '
                   'and private for everyone. That only works because of '
@@ -184,8 +184,7 @@ class SupporterLetter extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 22),
-        step(Text('What you keep going', style: qt.overline)),
-        const SizedBox(height: 10),
+        step(const SectionOverline('What you keep going')),
         for (final line in const [
           'Free for everyone, always',
           'No ads and no tracking',
@@ -214,7 +213,7 @@ class _KeptLine extends StatelessWidget {
           Container(
             width: 6,
             height: 6,
-            decoration: BoxDecoration(color: t.ink, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: t.acc, shape: BoxShape.circle),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -241,7 +240,7 @@ class _GenerosityQuote extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.only(left: 16),
         decoration: BoxDecoration(
-          border: Border(left: BorderSide(color: t.ink, width: 2)),
+          border: Border(left: BorderSide(color: t.acc, width: 2)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -325,7 +324,7 @@ class _ThankYouMoment extends StatelessWidget {
                           step(
                             Text(
                               restored ? 'WELCOME BACK' : 'FROM THE MAKER',
-                              style: qt.overline,
+                              style: qt.overline.copyWith(color: t.acc),
                             ),
                           ),
                           const SizedBox(height: 16),

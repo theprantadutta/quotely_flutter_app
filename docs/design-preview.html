@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quotely · Design studio</title>
+<style>
+@font-face{font-family:Sans;src:url(../assets/fonts/SchibstedGrotesk-Medium.ttf)}
+@font-face{font-family:Bold;src:url(../assets/fonts/SchibstedGrotesk-Bold.ttf)}
+@font-face{font-family:Book;src:url(../assets/fonts/InstrumentSerif-Regular.ttf)}
+@font-face{font-family:Book;font-style:italic;src:url(../assets/fonts/InstrumentSerif-Italic.ttf)}
+@font-face{font-family:Mono;src:url(../assets/fonts/IBMPlexMono-Medium.ttf)}
+*{box-sizing:border-box}
+body{margin:0;background:#ededee;color:#242428;font:14px Sans}
+body.dark{background:#161619;color:#faf9f7;color-scheme:dark}
+button{border:none;cursor:pointer;background:none;color:inherit;font:inherit;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button:enabled:hover{opacity:.72}button:disabled{cursor:default}
+svg{width:21px;height:21px;flex:none}
+header,header section,header div,main,footer,figcaption,.top,.actions,nav,.row,.progress{display:flex;align-items:center}
+header{justify-content:space-between;padding:16px 4%;border-bottom:1px solid #85858540;gap:12px;flex-wrap:wrap}
+header b{font:34px Book;letter-spacing:-1px}
+header small{font:12px Sans;opacity:.68;border-left:1px solid #8888;margin-left:16px;padding-left:16px}
+header section{gap:14px;flex-wrap:wrap}
+header div{border-radius:11px;background:#8882;padding:4px}
+header button{padding:8px 14px;border-radius:8px;font-size:13px}
+header svg{width:16px;height:16px}
+[aria-pressed=true]{background:white;color:#191920;box-shadow:0 1px 4px #0001}
+main{justify-content:center;gap:clamp(16px,3vw,68px);margin:20px auto 16px;flex-wrap:wrap}
+figure{margin:0}
+figcaption{justify-content:space-between;margin:0 2px 11px;font:16px Bold}
+figcaption span{font:12px Mono;opacity:.6;margin-right:9px}
+figcaption button{font:12px Sans;opacity:.7}
+figcaption svg{width:14px}
+footer{justify-content:center;gap:18px;font-size:13px;padding:2px 0 15px}
+footer button{background:#8882;border-radius:100%;width:34px;height:34px}
+footer svg{width:16px}
+.frame{position:relative}
+article{position:absolute;inset:0 auto auto 0;transform-origin:top left;width:384px;height:820px;border-radius:36px;overflow:hidden;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;box-shadow:0 14px 38px -15px #10101840,0 0 0 1px #8883;user-select:none}
+.alpine{--bg:#fff3df;--ink:#193639;--accent:#a14724;--base:#102f32;--sky:#c6dfdb;--sun:#ffb464}
+.folio{--bg:#fffbf1;--ink:#282522;--accent:#ad3725}
+.pulse{--bg:#f9f9fc;--ink:#171626;--accent:#4c3bc4;--card:#c1bcff;--art:#4534d8;--pop:#edff87}
+.dark .alpine{--bg:#243454;--sky:#0b162a;--sun:#fff5cd;--ink:#fff7e7;--base:#07121d;--accent:#ffd399}
+.dark .folio{--bg:#221f1d;--ink:#f9efdd;--accent:#ff9276}
+.dark .pulse{--bg:#111118;--ink:#f8f7ff;--accent:#b5aaff;--card:#352a90;--art:#a29aff;--pop:#e4ff5b}
+.top{height:88px;padding:16px 23px 0;gap:17px;position:relative;z-index:1}
+.top button{height:44px;font:16px Bold;opacity:.6}
+.top button.selected{opacity:1;position:relative}
+.selected:after{content:'';position:absolute;height:3px;background:currentColor;border-radius:8px;bottom:2px;width:24px}
+.top svg{margin-left:auto}
+.avatar{border-radius:50%;width:33px;height:33px;display:grid;place-items:center;background:var(--ink);color:var(--bg);font:14px Bold}
+.content{position:relative;flex:1;display:flex;flex-direction:column;min-height:0}
+.label{font:12px Mono;text-transform:uppercase;letter-spacing:2px;color:var(--accent)}
+.quote{font:54px/1.02 Book;letter-spacing:-1px;text-wrap:balance}
+.author{font:16px Bold}
+.author small{font:13px Sans;opacity:.75;margin-top:5px;display:block}
+.actions{justify-content:space-evenly;height:82px;position:relative}
+.actions button{height:50px;min-width:48px;flex-direction:column;font-size:12px}
+.actions svg{width:23px;height:23px}
+nav{height:87px;padding:0 10px 12px;justify-content:space-around;border-top:1px solid #8884}
+nav div{display:grid;justify-items:center;gap:6px;font:12px Sans;opacity:.68;width:65px}
+nav div.active{color:var(--accent);opacity:1;font-family:Bold}
+.progress{gap:6px;justify-content:center;height:28px}
+.progress button{width:18px;height:28px}
+.progress button:before{content:'';width:7px;height:7px;background:currentColor;opacity:.4;border-radius:10px}
+.progress .on:before{width:100%;opacity:1}
+.alpine{background:linear-gradient(var(--sky),var(--bg) 44%,var(--sun) 74%,var(--base) 75%)}
+.art{position:absolute;width:100%;height:100%;top:0;left:0;pointer-events:none}.alpine .art{height:calc(100% - 108px)}
+.alpine .copy{text-align:center;padding:40px 27px 0;position:relative}
+.alpine .quote{margin:21px 0 24px}
+.alpine .author:before{content:'';display:block;margin:0 auto 19px;width:28px;border-top:1px solid}
+.alpine .actions,.alpine .progress,.alpine nav{background:var(--base);color:white}
+.alpine .progress{margin-top:auto;position:relative}
+.alpine nav .active{color:#ffd699}
+.alpine nav{border-color:#ffffff30}
+.folio .top button{font:28px Book}
+.folio .selected:after{color:var(--accent);width:100%;height:2px}
+.folio .content{margin:0 26px}
+.folio .row{border-top:3px double;border-bottom:1px solid;padding:12px 0;justify-content:space-between;margin-top:15px;font:12px Mono}
+.folio .label{letter-spacing:1px}
+.folio .copy{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:25px}
+.mark{font:144px/.75 Book;color:var(--accent);height:72px}
+.folio .quote{font-size:61px;letter-spacing:-1.6px;line-height:1.01}
+.folio i{color:var(--accent)}
+.folio .author{margin-top:32px;padding-left:43px;position:relative}
+.folio .author:before{content:'';width:30px;border-top:1px solid;position:absolute;left:0;top:10px}
+.folio .actions{border-top:1px solid}
+.folio .progress{color:var(--accent);margin-bottom:14px}
+.pulse .content{margin:6px 15px 0}
+.poster{position:relative;overflow:hidden;background:var(--card);border-radius:30px;flex:1;padding:26px}
+.pulse .label{display:inline-block;background:var(--ink);color:var(--bg);border-radius:40px;padding:9px 14px;font:12px Bold;letter-spacing:.6px}
+.pulse .quote{font:46px/1.01 Bold;letter-spacing:-2.4px;margin:29px 0 22px}
+.poster .art{height:38%;top:auto;bottom:0}
+.pulse .actions{height:74px}
+.pulse .actions button{background:#8882;flex-direction:row;border-radius:40px;height:46px}
+.pulse .actions button:first-child{background:var(--ink);color:var(--bg);width:111px;font:14px Bold}
+.pulse .actions button:not(:first-child) span{display:none}
+.pulse .progress{margin:7px auto -4px;color:var(--accent)}
+.tablet article{width:1000px;height:820px;padding-left:152px}
+.tablet nav{position:absolute;left:0;top:0;width:152px;height:100%;flex-direction:column;justify-content:center;gap:28px;border-right:1px solid #8884}
+.tablet nav:before{content:'Quotely';font:36px Book;position:absolute;top:34px}
+.tablet nav div{display:flex;width:105px;font-size:16px;gap:14px}
+.tablet .top{padding-inline:42px}
+.tablet .quote{font-size:68px;max-width:600px}
+.tablet .alpine .quote{margin-inline:auto}
+.tablet .folio .content{margin-inline:72px}
+.tablet .pulse .content{margin-inline:40px}
+.tablet .poster{padding:40px}
+.tablet .pulse .quote{width:58%}
+.tablet .poster .art{width:54%;left:auto;right:0;height:50%}
+.tablet .actions{gap:32px;justify-content:center}
+@media(max-width:660px){header{justify-content:center}header section{gap:5px}header button{padding:8px}main{gap:32px}}
+</style>
+<header><section><b>Quotely</b><small>Today concepts</small></section><section id="controls"></section></header>
+<main></main><footer></footer>
+<script>
+const paths={
+ Today:'M3 11 12 3l9 8v9h-6v-6H9v6H3Z',
+ Scenes:'M3 9h18v11H3zM3 9 2 5l18-3 1 4zM7 5l3 3m4-4 3 3',
+ Saved:'M5 3h14v18l-7-5-7 5z',People:'M16 21v-2a7 6 0 0 0-14 0v2M9 3a4 4 0 1 0 .01 0M16 4q6 3 0 7m2 3q4 1 4 6',
+ Facts:'M9 17C9 14 5 13 5 9a7 7 0 1 1 14 0c0 4-4 5-4 8ZM10 21h4',
+ Save:'M12 21 3 12C-2 5 7 0 12 7 17 0 26 5 21 12Z',
+ Share:'M12 15V2m-5 5 5-5 5 5M5 10H3v11h18V10h-2',
+ Ask:'M10 4Q11 13 19 13 11 14 10 22 9 14 1 13 9 12 10 4ZM19 1v6m-3-3h6',
+ More:'M4 12h.2m7.7 0h.2m7.7 0h.2',Search:'M10 3a7 7 0 1 0 .01 0M15 15l6 6',
+ Light:'M12 7a5 5 0 1 0 .01 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',
+ Dark:'M21 15A10 10 0 0 1 9 3 10 10 0 1 0 21 15Z',
+ Phone:'M6 2h12v20H6zM11 19h2',Tablet:'M2 4h20v16H2zM5 11v2',
+ Next:'M9 5l7 7-7 7',Previous:'M15 5l-7 7 7 7',Focus:'M3 10V3h7m4 0h7v7M3 14v7h7m4 0h7v-7'}
+const icon=(key,fill=false)=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="${key==='More'?3.6:1.8}" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[key]}"/></svg>`
+const names=['Alpine','Folio','Pulse']
+const quotes=[['The best way out is always through.','Robert Frost','Inspiration'],['We suffer more often in imagination than in reality.','Seneca','Wisdom'],['Well done is better than well said.','Benjamin Franklin','Inspiration']]
+const params=new URLSearchParams(location.search)
+let dark=params.has('dark'),tablet=params.has('tablet'),focusIndex=tablet?names.indexOf(params.get("design")||"Alpine"):-1,index=Number(params.get('q')||0),feed=0
+const saved=new Set()
+function mountains(){
+ let seed=63
+ const rand=()=> (seed=seed*16807%2147483647)/2147483647
+ const shades=dark?['#59638a','#384d71','#1e3856','#11283e','#07121d']:['#e4ac80','#c38864','#79877a','#396060','#102f32']
+ let s='<svg class="art" viewBox="0 0 384 600" preserveAspectRatio="none">'
+ if(dark)for(let i=0;i<95;i++)s+='<circle cx="'+rand()*384+'" cy="'+rand()*360+'" r="'+rand()+'" fill="#fff9"/>'
+ s+='<ellipse cx="205" cy="420" ry="46" rx="'+(tablet?25:42)+'" fill="var(--sun)"/>'
+ for(let i=0;i<5;i++){
+ let line='M-1 646',trees='',noise=0
+ for(let x=-1;x<=386;x++){
+ noise=noise*.94+(rand()-.5)*2.5
+ let y=419+i*34+Math.sin(x/79+i*3)*23+Math.sin(x/31+i)*6+noise
+ line+='L'+x+' '+y.toFixed(1)
+ if(i>1&&rand()<.36){
+ let h=(i-1)*rand()*(5+Math.pow(Math.abs(x-192)/192,3)*29)
+ trees+='<path transform="translate('+x+' '+(y+5)+') scale('+h/100+')" d="M0-100L-9-61H-5L-15-32H-9L-20 3H20L9-32H15L5-61H9Z"/>'
+ }
+ }
+ s+='<g fill="'+shades[i]+'"><path d="'+line+'V646Z"/>'+trees+'</g>'
+ }
+ return s+'<path stroke="var(--ink)" stroke-width="1.6" fill="none" d="M85 375q7 0 11 6 3-7 11-9m9 19q5 0 8 4 2-5 8-6m-62 9q5 0 8 4 2-5 8-6"/></svg>'
+}
+function waves(){
+ let s='<svg class="art" viewBox="0 0 354 210" preserveAspectRatio="none"><ellipse cx="268" cy="70" ry="59" rx="'+(tablet?72:57)+'" fill="var(--pop)"/>'
+ for(let i=0;i<29;i++)s+='<path fill="none" stroke="var(--art)" stroke-width="5" d="M-10 '+((tablet?220:55)+i*7)+' C116 '+(-48+i*11)+' 156 '+(305-i*3)+' 367 '+(83+i*7)+'"/>'
+ return s+'</svg>'
+}
+function concept(n){
+ const [quote,author,topic]=quotes[index],name=names[n],long=quote.length>40
+ const title=feed?'For you':'Quote of the day'
+ const label='<div class="label">'+title+'</div>'
+ const size=long?(tablet?56:[42,48,37][n]):0
+ const body='<div class="quote" style="'+(size?'font-size:'+size+'px':'')+'">'+(n===1?quote.replace(/(\S+\.)$/,'<i>$1</i>'):quote)+'</div><div class="author">'+author+'<small>'+topic+'</small></div>'
+ const layouts=[
+ ()=>mountains()+'<div class="copy">'+label+body+'</div>',
+ ()=>'<div class="row">'+label+'<span>0'+(index+1)+' / 03</span></div><div class="copy"><div class="mark">“</div>'+body+'</div>',
+ ()=>'<div class="poster">'+label+body+waves()+'</div>']
+ const dots='<div class="progress">'+quotes.map((q,i)=>`<button aria-label="Quote ${i+1}" class="${index===i?'on':''}" onclick="change(${i})"></button>`).join('')+'</div>'
+ const actions='<div class="actions">'+['Save','Share','Ask','More'].map(k=>{
+ const active=k==='Save'&&saved.has(index)
+ return `<button aria-label="${k}" ${k==='Save'?'onclick="toggleSave()"':'disabled'}>${icon(k,active)}<span>${active?'Saved':k}</span></button>`
+ }).join('')+'</div>'
+ return `<figure><figcaption><div><span>0${n+1}</span>${name}</div><button onclick="focusIndex=${focusIndex<0?n:-1};tablet=false;render()">${focusIndex<0?'Focus':'Compare all'} ${icon('Focus')}</button></figcaption>
+ <div class="frame"><article class="${name.toLowerCase()}">
+ <div class="top">${['Today','For you'].map((t,i)=>`<button class="${feed===i?'selected':''}" onclick="feed=${i};change(${i})">${t}</button>`).join('')}${icon('Search')}<div class="avatar">P</div></div>
+ <div class="content">${layouts[n]()}${n===1?actions+dots:dots+actions}</div>
+ <nav>${['Today','Scenes','Saved','People','Facts'].map((k,i)=>`<div class="${i?'':'active'}">${icon(k)}${k}</div>`).join('')}</nav>
+ </article></div></figure>`
+}
+function change(i){index=(i+quotes.length)%quotes.length;render()}
+function toggleSave(){if(saved.has(index))saved.delete(index);else saved.add(index);render()}
+function group(list,active,fn){
+ return '<div>'+list.map((key,i)=>`<button aria-pressed="${i===active}" onclick="${fn}(${i})">${paths[key]?icon(key):''}${key}</button>`).join('')+'</div>'
+}
+function device(i){tablet=!!i;focusIndex=tablet?Math.max(0,focusIndex):-1;render()}
+function theme(i){dark=!!i;render()}
+function selectConcept(i){focusIndex=i;render()}
+function render(){
+ document.body.className=(dark?'dark ':'')+(tablet?'tablet':'')
+ document.querySelector('#controls').innerHTML=(focusIndex>=0?group(names,focusIndex,'selectConcept'):'')+group(['Phone','Tablet'],+tablet,'device')+group(['Light','Dark'],+dark,'theme')
+ document.querySelector('main').innerHTML=(focusIndex<0?[0,1,2]:[focusIndex]).map(concept).join('')
+ document.querySelector('footer').innerHTML=`<button aria-label="Previous quote" onclick="change(index-1)">${icon('Previous')}</button>Quote ${index+1} of 3<button aria-label="Next quote" onclick="change(index+1)">${icon('Next')}</button>`
+ fit()
+}
+function fit(){
+ const w=tablet?1000:384
+ const scale=Math.min(1,(innerWidth-30)/w,innerWidth>=800&&focusIndex<0?(innerWidth*.9)/1152:1,Math.max(.64,(innerHeight-document.querySelector('header').offsetHeight-124)/820))
+ document.querySelectorAll('.frame').forEach(f=>{
+ f.style.width=w*scale+'px';f.style.height=820*scale+'px';f.firstChild.style.transform='scale('+scale+')'
+ })
+}
+window.onresize=fit
+window.onkeydown=e=>{if(e.key==='ArrowRight')change(index+1);if(e.key==='ArrowLeft')change(index-1)}
+render()
+</script>
+</html>

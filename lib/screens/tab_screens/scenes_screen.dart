@@ -10,7 +10,6 @@ import '../../components/thread/thread.dart';
 import '../../components/settings_button.dart';
 import '../../dtos/media_title_dto.dart';
 import '../../dtos/scene_quote_dto.dart';
-import '../../navigation/bottom-navigation/bottom_navigation_layout.dart';
 import '../../navigation/routes.dart';
 import '../../riverpods/scene_providers.dart';
 import '../../service_locator/init_service_locators.dart';
@@ -98,6 +97,36 @@ class _ScenesScreenState extends ConsumerState<ScenesScreen> {
     }
   }
 
+  Future<void> _chooseType() async {
+    // Wrap the nullable value so dismissing the sheet preserves the filter.
+    final choice = await showQSheet<ChipOption<MediaType?>>(
+      context,
+      builder: (sheet) => QSheetFrame(
+        title: 'Show scenes from',
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final option in <ChipOption<MediaType?>>[
+              const ChipOption(null, 'All'),
+              for (final type in MediaType.values)
+                ChipOption(type, type.plural),
+            ])
+              GroupedRow(
+                title: option.label,
+                trailing: _type == option.value
+                    ? Icon(Icons.check_rounded, color: sheet.q.acc)
+                    : null,
+                onTap: () => Navigator.of(sheet).pop(option),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (mounted && choice != null && choice.value != _type) {
+      _setType(choice.value);
+    }
+  }
+
   void _setType(MediaType? type) {
     setState(() {
       _type = type;
@@ -130,7 +159,6 @@ class _ScenesScreenState extends ConsumerState<ScenesScreen> {
   @override
   Widget build(BuildContext context) {
     final shield = ref.watch(spoilerShieldProvider);
-    final t = context.q;
     final dayScene = ref.watch(sceneOfTheDayProvider).value?.sceneQuote;
     // Scene of the Day leads the feed only under All or its own type, so
     // switching to Movies, TV or Anime visibly changes the first card
@@ -147,116 +175,92 @@ class _ScenesScreenState extends ConsumerState<ScenesScreen> {
     final index = _index.clamp(0, feed.isEmpty ? 0 : feed.length - 1);
     final current = feed.isEmpty ? null : feed[index];
 
-    final header = Padding(
-      padding: const EdgeInsets.fromLTRB(22, 4, 10, 0),
-      child: Row(
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              'Scenes',
-              style: context.qt.titlePush.copyWith(fontSize: 28),
-            ),
-          ),
-          const SizedBox(width: 16),
-          MiniSegmented<_Mode>(
-            options: const [
-              ChipOption(_Mode.watch, 'Watch'),
-              ChipOption(_Mode.browse, 'Browse'),
-            ],
-            value: _mode,
-            onChanged: (m) {
-              setState(() => _mode = m);
-              // Scenes is tab 1; only Watch runs behind the nav.
-              immersiveTabs.value = {
-                ...immersiveTabs.value.where((i) => i != 1),
-                if (m == _Mode.watch) 1,
-              };
-            },
-          ),
-          const Spacer(),
-          CircleIconButton(
-            icon: Icons.search_rounded,
-            semanticLabel: 'Search titles',
-            onTap: () => context.push(Routes.search),
-          ),
-          const SettingsButton(),
-        ],
-      ),
+    final header = ScreenHeader(
+      title: 'Scenes',
+      section: JournalSection.scenes,
+      actions: [
+        CircleIconButton(
+          icon: Icons.search_rounded,
+          semanticLabel: 'Search titles',
+          onTap: () => context.push(Routes.search),
+        ),
+        CircleIconButton(
+          icon: shield ? Icons.shield_rounded : Icons.shield_outlined,
+          semanticLabel: shield ? 'Spoiler shield on' : 'Spoiler shield off',
+          onTap: () {
+            HapticFeedback.selectionClick();
+            ref.read(spoilerShieldProvider.notifier).toggle();
+          },
+        ),
+        const SettingsButton(),
+      ],
     );
-
-    // The spoiler shield filters what the lines show, so it sits with the
-    // type filters; the header keeps search and You, like Today's.
     final types = Padding(
-      padding: const EdgeInsets.only(right: 10),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       child: Row(
         children: [
           Expanded(
-            child: FilterChips<MediaType?>(
-              padding: const EdgeInsets.only(left: 22, right: 8),
-              options: [
-                const ChipOption(null, 'All'),
-                for (final t in MediaType.values) ChipOption(t, t.plural),
+            child: SegmentedPill<_Mode>(
+              options: const [
+                ChipOption(_Mode.watch, 'Watch'),
+                ChipOption(_Mode.browse, 'Browse'),
               ],
-              isSelected: (t) => t == _type,
-              onSelected: _setType,
+              value: _mode,
+              onChanged: (m) => setState(() => _mode = m),
             ),
           ),
-          CircleIconButton(
-            icon: shield ? Icons.shield_rounded : Icons.shield_outlined,
-            semanticLabel: shield ? 'Spoiler shield on' : 'Spoiler shield off',
-            onTap: () {
-              HapticFeedback.selectionClick();
-              ref.read(spoilerShieldProvider.notifier).toggle();
-            },
+          const SizedBox(width: 10),
+          Semantics(
+            button: true,
+            label: 'Show scenes from: ${_type?.plural ?? 'All'}',
+            excludeSemantics: true,
+            onTap: _chooseType,
+            child: Pressable(
+              onTap: _chooseType,
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 48),
+                alignment: Alignment.center,
+                padding: const EdgeInsets.only(left: 16, right: 10),
+                decoration: BoxDecoration(
+                  color: context.q.surf,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: context.q.line),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _type?.plural ?? 'All',
+                      style: context.qt.label.copyWith(color: context.q.ink),
+                    ),
+                    Icon(
+                      Icons.expand_more_rounded,
+                      size: 18,
+                      color: context.q.ink,
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ],
       ),
     );
 
     if (_mode == _Mode.watch) {
-      final navInset = MediaQuery.paddingOf(context).bottom;
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          SpotlightBackdrop(
-            tint: t.tintFor(DateTime.now().add(const Duration(days: 2))),
-            imageUrl: current?.posterUrl,
-          ),
-          ThreadColumn(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                SafeArea(
-                  bottom: false,
-                  child: Column(
-                    children: [
-                      header,
-                      types,
-                      Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.only(bottom: navInset),
-                          child: _watch(feed, sotd),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Positioned(
-                  right: 6,
-                  bottom: 18 + navInset,
-                  child: SpotlightRail(
-                    message: current == null
-                        ? null
-                        : ThreadMessage.fromScene(current),
-                    onAsk: () =>
-                        openAskSheet(context, source: AskSource.scenes),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+      return ReadingStage(
+        scenic: false,
+        lake: false,
+        header: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [header, types],
+        ),
+        pages: _watch(feed, sotd),
+        poster: current?.posterUrl,
+        actions: SpotlightRail(
+          message: current == null ? null : ThreadMessage.fromScene(current),
+          onAsk: () => openAskSheet(context, source: AskSource.scenes),
+        ),
       );
     }
 
@@ -329,14 +333,16 @@ class _ScenesScreenState extends ConsumerState<ScenesScreen> {
   Widget _watch(List<SceneQuoteDto> feed, SceneQuoteDto? sotd) {
     if (feed.isEmpty) {
       if (_loading || !_typeInitialized) {
-        return const SpotlightSkeleton();
+        return const StagePadding(child: SpotlightSkeleton());
       }
-      return EmptyState(
-        pill: 'No lines here yet',
-        message: _type == null
-            ? 'New scenes arrive every week.'
-            : 'No ${_type!.plural.toLowerCase()} yet. New scenes arrive every week.',
-        action: const AskForALinePrompt(),
+      return StagePadding(
+        child: EmptyState(
+          pill: 'No lines here yet',
+          message: _type == null
+              ? 'New scenes arrive every week.'
+              : 'No ${_type!.plural.toLowerCase()} yet. New scenes arrive every week.',
+          action: const AskForALinePrompt(),
+        ),
       );
     }
     return RefreshIndicator.adaptive(
@@ -352,7 +358,7 @@ class _ScenesScreenState extends ConsumerState<ScenesScreen> {
         },
         itemBuilder: (context, i) {
           if (i >= feed.length) {
-            return const SpotlightSkeleton();
+            return const StagePadding(child: SpotlightSkeleton());
           }
           final scene = feed[i];
           return SpotlightEntry(
@@ -374,7 +380,7 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 22, 16, 10),
+    padding: const EdgeInsets.fromLTRB(16, 22, 16, 10),
     child: Semantics(
       header: true,
       child: Text(text, style: context.qt.sectionTitle.copyWith(fontSize: 18)),
@@ -398,14 +404,16 @@ class _PosterRow extends StatelessWidget {
     return SizedBox(
       // Poster + two title lines + count, with room for large text.
       height: 206,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: list.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 12),
-        itemBuilder: (context, i) => PosterCard(
-          title: list[i],
-          onTap: () => context.push(Routes.title(list[i].id)),
+      child: RowEdgeFade(
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          itemCount: list.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 12),
+          itemBuilder: (context, i) => PosterCard(
+            title: list[i],
+            onTap: () => context.push(Routes.title(list[i].id)),
+          ),
         ),
       ),
     );

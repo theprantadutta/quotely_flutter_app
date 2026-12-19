@@ -98,6 +98,26 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
     final bug = _kind == UserReportKind.bug;
     return QSheetFrame(
       title: widget.title,
+      footer: Row(
+        children: [
+          Expanded(
+            child: SecondaryButton(
+              label: 'Cancel',
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            flex: 2,
+            child: PrimaryButton(
+              label: 'Send',
+              height: 52,
+              loading: _sending,
+              onPressed: _canSend ? _send : null,
+            ),
+          ),
+        ],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -176,7 +196,10 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Include device info', style: context.qt.rowTitle),
+                          Text(
+                            'Include device info',
+                            style: context.qt.rowTitle,
+                          ),
                           Text(
                             'App version, phone model, OS and language. '
                             'Helps us fix bugs.',
@@ -189,27 +212,6 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: SecondaryButton(
-                  label: 'Cancel',
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                flex: 2,
-                child: PrimaryButton(
-                  label: 'Send',
-                  height: 52,
-                  loading: _sending,
-                  onPressed: _canSend ? _send : null,
-                ),
-              ),
-            ],
           ),
         ],
       ),

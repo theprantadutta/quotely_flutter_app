@@ -369,7 +369,8 @@ class _FactsScreenState extends ConsumerState<FactsScreen>
         child: Column(
           children: [
             ScreenHeader(
-              title: play ? 'True or false?' : 'Facts',
+              title: 'Facts',
+              section: JournalSection.facts,
               subtitle: subtitle,
               actions: const [SettingsButton()],
             ),
@@ -419,26 +420,31 @@ class _FactsScreenState extends ConsumerState<FactsScreen>
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(22, 14, 22, 0),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
           sliver: SliverList.separated(
             itemCount: _facts.length,
-            separatorBuilder: (_, _) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 22),
-              child: Divider(height: 1, color: context.q.line),
-            ),
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (context, i) => Entrance(
               key: ValueKey(_facts[i].id),
               index: i % 8,
-              child: MessageBubble(
-                message: ThreadMessage.fromFact(_facts[i]),
-                senderLabel: _facts[i].aiFactCategory,
-                variant: BubbleVariant.compact,
-                showReactions: true,
+              child: QCard(
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
+                child: MessageBubble(
+                  message: ThreadMessage.fromFact(_facts[i]),
+                  senderLabel: _facts[i].aiFactCategory,
+                  variant: BubbleVariant.compact,
+                  showReactions: true,
+                ),
               ),
             ),
           ),
         ),
         SliverToBoxAdapter(child: _footer()),
+        SliverPadding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.paddingOf(context).bottom,
+          ),
+        ),
       ],
     );
   }
@@ -512,7 +518,13 @@ class _FactsScreenState extends ConsumerState<FactsScreen>
     final done = _round.complete && answered;
     final shown = _showingFalse ? fact.falseVariant! : fact.content;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(22, 6, 22, 16),
+      // Beside a side rail nothing else keeps clear of the system bar.
+      padding: EdgeInsets.fromLTRB(
+        22,
+        6,
+        22,
+        16 + MediaQuery.paddingOf(context).bottom,
+      ),
       child: Column(
         children: [
           SegmentedProgress(
@@ -531,7 +543,10 @@ class _FactsScreenState extends ConsumerState<FactsScreen>
                     eyebrow: fact.aiFactCategory,
                     child: Semantics(
                       liveRegion: true,
-                      child: Text(shown, style: _factStyle(context, shown)),
+                      child: BalancedText(
+                        shown,
+                        style: _factStyle(context, shown),
+                      ),
                     ),
                   ),
                   back: _AnswerFace(
@@ -551,7 +566,7 @@ class _FactsScreenState extends ConsumerState<FactsScreen>
             Row(
               children: [
                 Expanded(
-                  child: SecondaryButton(
+                  child: PrimaryButton(
                     label: 'False',
                     onPressed: () => _answer(false),
                   ),
@@ -663,15 +678,34 @@ class _FactFace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 8, 0, 0),
+    return Container(
+      decoration: factCardDecoration(context),
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(eyebrow.toUpperCase(), style: context.qt.overline),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  eyebrow.toUpperCase(),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.qt.overline.copyWith(color: context.q.acc),
+                ),
+              ),
+              if (footer == null) ...[
+                const SizedBox(width: 12),
+                Text(
+                  'True or false?',
+                  style: context.qt.chip.copyWith(fontWeight: FontWeight.w800),
+                ),
+              ],
+            ],
+          ),
           Expanded(
             child: Align(
-              alignment: Alignment.centerLeft,
+              alignment: Alignment.center,
               child: SingleChildScrollView(child: child),
             ),
           ),

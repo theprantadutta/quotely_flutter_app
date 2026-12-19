@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../theme/app_theme.dart';
+import 'q_layout.dart';
 import 'q_pills.dart';
 
 const kComposerSuggestions = [
@@ -72,15 +73,18 @@ class _ComposerState extends State<Composer> {
       children: [
         SizedBox(
           height: 44,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.symmetric(horizontal: widget.inset),
-            itemCount: widget.suggestions.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 6),
-            itemBuilder: (_, i) => Center(
-              child: SuggestionChip(
-                label: widget.suggestions[i],
-                onTap: () => _send(widget.suggestions[i]),
+          child: RowEdgeFade(
+            always: true,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.symmetric(horizontal: widget.inset),
+              itemCount: widget.suggestions.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 6),
+              itemBuilder: (_, i) => Center(
+                child: SuggestionChip(
+                  label: widget.suggestions[i],
+                  onTap: () => _send(widget.suggestions[i]),
+                ),
               ),
             ),
           ),

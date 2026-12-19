@@ -2,11 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'tokens.dart';
 
-/// Bundled families (see pubspec.yaml). Spotlight/Folio: a grotesk for the
-/// interface, a display serif for the words people read, and a mono for
-/// small uppercase labels.
-const kFontUi = 'SchibstedGrotesk';
-const kFontSerif = 'InstrumentSerif';
+/// Editorial reading face paired with a geometric interface.
+const kFontUi = 'Manrope';
+const kFontSerif = 'Newsreader';
 const kFontMono = 'IBMPlexMono';
 
 /// Appearance → Reading font. Changes quote/fact text only. Serif is the
@@ -26,16 +24,11 @@ extension ReadingFontLabel on ReadingFont {
     ReadingFont.mono => kFontMono,
   };
 
-  /// Instrument Serif ships a single weight; the others read best at 500.
-  FontWeight get weight => switch (this) {
-    ReadingFont.serif => FontWeight.w400,
-    _ => FontWeight.w500,
-  };
+  FontWeight get weight => FontWeight.w500;
 
-  /// A display serif needs more size than a grotesk to read the same.
   double get sizeFactor => switch (this) {
     ReadingFont.serif => 1.0,
-    ReadingFont.sans => 0.82,
+    ReadingFont.sans => 0.87,
     ReadingFont.mono => 0.74,
   };
 }
@@ -139,35 +132,52 @@ class QuotelyText extends ThemeExtension<QuotelyText> {
       );
     }
 
-    TextStyle display(double size, {double h = 1.05, double em = -0.01}) =>
-        _ui(size, FontWeight.w400, t.ink,
-            em: em, height: h, family: kFontSerif);
+    TextStyle display(double size, {double h = 1.05, double em = -0.01}) => _ui(
+      size,
+      FontWeight.w500,
+      t.ink,
+      em: em,
+      height: h,
+      family: kFontSerif,
+    );
 
     return QuotelyText._(
       readingFont: readingFont,
       quoteScale: quoteScale,
-      displayOnboarding: display(40, h: 1.02, em: -0.015),
-      titleScreen: display(38),
-      titlePush: display(32),
-      titleDetail: display(34, h: 1.0),
+      displayOnboarding: display(34, h: 1.12, em: -0.015),
+      titleScreen: _ui(31, FontWeight.w800, t.ink, em: -.048, height: 1.15),
+      titlePush: _ui(25, FontWeight.w800, t.ink, em: -.035, height: 1.15),
+      titleDetail: display(31, h: 1.1),
       sectionTitle: display(24, h: 1.15),
-      rowTitle: _ui(15, FontWeight.w600, t.ink),
-      body: _ui(14, FontWeight.w400, t.mute, height: 1.5),
-      meta: _ui(13, FontWeight.w400, t.mute),
+      rowTitle: _ui(15, FontWeight.w700, t.ink),
+      body: _ui(14, FontWeight.w500, t.mute, height: 1.5),
+      meta: _ui(13, FontWeight.w500, t.mute),
       label: _ui(12.5, FontWeight.w500, t.mute),
       chip: _ui(13.5, FontWeight.w500, t.ink),
-      overline: _ui(10.5, FontWeight.w500, t.mute,
-          em: 0.14, height: 1.2, family: kFontMono),
-      caption: _ui(11.5, FontWeight.w400, t.mute),
-      badge: _ui(9.5, FontWeight.w600, t.ink,
-          em: 0.08, height: 1, family: kFontMono),
-      button: _ui(15, FontWeight.w600, t.onAcc, height: 1),
+      overline: _ui(
+        10.5,
+        FontWeight.w500,
+        t.mute,
+        em: 0.095,
+        height: 1.2,
+        family: kFontMono,
+      ),
+      caption: _ui(11.5, FontWeight.w500, t.mute),
+      badge: _ui(
+        9.5,
+        FontWeight.w600,
+        t.ink,
+        em: 0.08,
+        height: 1,
+        family: kFontMono,
+      ),
+      button: _ui(15, FontWeight.w800, t.onAcc, height: 1),
       buttonSecondary: _ui(15, FontWeight.w600, t.ink, height: 1),
-      quoteSpotlight: quote(44, 1.02, em: -0.015),
-      quoteHero: quote(32, 1.08),
-      quoteFeature: quote(28, 1.1),
-      quoteFact: quote(32, 1.08),
-      quoteBody: quote(24, 1.15),
+      quoteSpotlight: quote(35, 1.14, em: -0.015),
+      quoteHero: quote(27, 1.17),
+      quoteFeature: quote(25, 1.15),
+      quoteFact: quote(27, 1.17),
+      quoteBody: quote(21, 1.25),
       quoteCompact: quote(21, 1.2),
     );
   }

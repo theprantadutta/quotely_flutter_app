@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The logo, 112dp wide: the sun between two pages. Android 12+ masks the
+     splash icon to a 192dp circle in this 288dp canvas; nothing here reaches
+     70dp from the centre, so nothing is cut. Same numbers as
+     tools/compose_brand_assets.py, LaunchScene.kt and LaunchScene.swift. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <group
+        android:scaleX="1.5556"
+        android:scaleY="1.5556"
+        android:translateX="66.22"
+        android:translateY="66.22">
+        <group
+            android:name="sun"
+            android:pivotX="50"
+            android:pivotY="38">
+            <path
+                android:name="sun_fill"
+                android:fillColor="@color/launch_sun"
+                android:pathData="M33,38 A17,17 0 1,1 67,38 A17,17 0 1,1 33,38 Z" />
+        </group>
+        <group
+            android:name="left"
+            android:pivotX="50">
+            <path
+                android:name="left_fill"
+                android:fillColor="@color/launch_page_left"
+                android:pathData="M50,47 C42,38 27,36 14,41 V73 C27,68 42,70 50,79 Z" />
+        </group>
+        <group
+            android:name="right"
+            android:pivotX="50">
+            <path
+                android:name="right_fill"
+                android:fillColor="@color/launch_page_right"
+                android:pathData="M50,47 C58,38 73,36 86,41 V73 C73,68 58,70 50,79 Z" />
+        </group>
+        <path
+            android:name="spine"
+            android:pathData="M50,47 V79"
+            android:strokeColor="@color/quotely_page"
+            android:strokeWidth="1.6" />
+    </group>
+</vector>

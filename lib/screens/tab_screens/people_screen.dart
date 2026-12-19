@@ -195,6 +195,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
     return SafeArea(
       bottom: false,
       child: ThreadColumn(
+        maxWidth: 910,
         child: RefreshIndicator.adaptive(
           onRefresh: () async {
             // A fresh shuffle of the author list on pull-to-refresh.
@@ -212,12 +213,13 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
               const SliverToBoxAdapter(
                 child: ScreenHeader(
                   title: 'People',
-                  subtitle: 'Authors and characters you can follow',
+                  section: JournalSection.people,
+                  subtitle: 'Find voices to follow',
                   actions: [SettingsButton()],
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
                 sliver: SliverToBoxAdapter(
                   child: SegmentedPill<_PeopleTab>(
                     options: [
@@ -249,6 +251,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 18),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(999),
+                      color: t.surf,
                       border: Border.all(color: t.line),
                     ),
                     child: TextField(
@@ -298,28 +301,30 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
               if (stories.isNotEmpty && _query.isEmpty)
                 SliverToBoxAdapter(
                   child: SizedBox(
-                    height: 100,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                      itemCount: stories.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 14),
-                      itemBuilder: (context, i) {
-                        final p = stories[i];
-                        return StoryAvatar(
-                          name: p.name.split(' ').last,
-                          imageUrl: p.imageUrl,
-                          // Ring = someone you follow; seen = just visited.
-                          isNew:
-                              p.kind == PersonKind.author &&
-                              followed.contains(p.id),
-                          onTap: () => p.kind == PersonKind.author
-                              ? context.push(Routes.author(p.id))
-                              : context.push(
-                                  '${Routes.titleBase}/${p.titleId}?character=${p.id}',
-                                ),
-                        );
-                      },
+                    height: textRowHeight(context, 100, 20),
+                    child: RowEdgeFade(
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                        itemCount: stories.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 14),
+                        itemBuilder: (context, i) {
+                          final p = stories[i];
+                          return StoryAvatar(
+                            name: p.name.split(' ').last,
+                            imageUrl: p.imageUrl,
+                            // Ring = someone you follow; seen = just visited.
+                            isNew:
+                                p.kind == PersonKind.author &&
+                                followed.contains(p.id),
+                            onTap: () => p.kind == PersonKind.author
+                                ? context.push(Routes.author(p.id))
+                                : context.push(
+                                    '${Routes.titleBase}/${p.titleId}?character=${p.id}',
+                                  ),
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
@@ -339,10 +344,36 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
     );
   }
 
+  // Give both kinds of people the same responsive directory. At larger
+  // type sizes rows take their natural height instead of forcing a grid.
+  Widget _directory({
+    required int itemCount,
+    required IndexedWidgetBuilder itemBuilder,
+  }) => SliverLayoutBuilder(
+    builder: (context, box) {
+      if (box.crossAxisExtent < 610 ||
+          MediaQuery.textScalerOf(context).scale(14) > 17) {
+        return SliverList.builder(
+          itemCount: itemCount,
+          itemBuilder: itemBuilder,
+        );
+      }
+      return SliverGrid.builder(
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 12,
+          mainAxisExtent: 116,
+        ),
+        itemCount: itemCount,
+        itemBuilder: itemBuilder,
+      );
+    },
+  );
+
   List<Widget> _authorSlivers() => [
     SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      sliver: SliverList.builder(
+      sliver: _directory(
         itemCount: _authors.length,
         itemBuilder: (context, i) {
           final a = _authors[i];
@@ -379,14 +410,14 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
                   ? null
                   : AskForALinePrompt(prefill: _query),
             )
-          : const SizedBox(height: 24),
+          : SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom),
     ),
   ];
 
   List<Widget> _characterSlivers() => [
     SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      sliver: SliverList.builder(
+      sliver: _directory(
         itemCount: _characters.length,
         itemBuilder: (context, i) {
           final c = _characters[i];
@@ -420,7 +451,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
                   ? null
                   : AskForALinePrompt(prefill: _query),
             )
-          : const SizedBox(height: 24),
+          : SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom),
     ),
   ];
 }
@@ -449,66 +480,68 @@ class _FromPeopleYouFollow extends ConsumerWidget {
           ),
         ),
         SizedBox(
-          height: 156,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: items.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 10),
-            itemBuilder: (context, i) {
-              final q = items[i].quote;
-              final fresh = now.difference(q.dateAdded) < _newFor;
-              return SizedBox(
-                width: 248,
-                child: Semantics(
-                  button: true,
-                  label: '${q.content}, ${q.author}',
-                  excludeSemantics: true,
-                  child: QCard(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-                    onTap: () => context.push(Routes.author(q.authorSlug)),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '“${q.content}”',
-                            maxLines: 4,
-                            overflow: TextOverflow.ellipsis,
-                            style: context.qt.body.copyWith(
-                              height: 1.4,
-                              color: t.ink,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            QAvatar(
-                              name: q.author,
-                              imageUrl: items[i].imageUrl,
-                              size: 22,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                q.author,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: context.qt.caption.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
+          height: textRowHeight(context, 156, 100),
+          child: RowEdgeFade(
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: items.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              itemBuilder: (context, i) {
+                final q = items[i].quote;
+                final fresh = now.difference(q.dateAdded) < _newFor;
+                return SizedBox(
+                  width: 248,
+                  child: Semantics(
+                    button: true,
+                    label: '${q.content}, ${q.author}',
+                    excludeSemantics: true,
+                    child: QCard(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+                      onTap: () => context.push(Routes.author(q.authorSlug)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '“${q.content}”',
+                              maxLines: 4,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.qt.body.copyWith(
+                                height: 1.4,
+                                color: t.ink,
                               ),
                             ),
-                            if (fresh) const NewBadge(),
-                          ],
-                        ),
-                      ],
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              QAvatar(
+                                name: q.author,
+                                imageUrl: items[i].imageUrl,
+                                size: 22,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  q.author,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: context.qt.caption.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              if (fresh) const NewBadge(),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       ],
@@ -540,22 +573,27 @@ class _PersonRow extends StatelessWidget {
       button: true,
       label: '$name, $count quotes',
       excludeSemantics: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+      child: Pressable(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 9),
+          decoration: BoxDecoration(
+            color: context.q.surf,
+            borderRadius: BorderRadius.circular(19),
+          ),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 13),
           child: Row(
             children: [
               QAvatar(
                 name: name,
                 imageUrl: imageUrl,
-                size: 46,
+                size: 52,
                 heroTag: heroTag,
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
@@ -572,7 +610,9 @@ class _PersonRow extends StatelessWidget {
                         const SizedBox(width: 8),
                         Text(
                           count == 1 ? '1 quote' : '$count quotes',
-                          style: context.qt.caption,
+                          style: context.qt.caption.copyWith(
+                            color: context.q.acc,
+                          ),
                         ),
                       ],
                     ),
@@ -580,7 +620,7 @@ class _PersonRow extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         preview,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: context.qt.meta.copyWith(
                           fontWeight: FontWeight.w500,

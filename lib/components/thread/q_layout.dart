@@ -1,7 +1,10 @@
+import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../theme/app_theme.dart';
+import 'alpine.dart';
+import 'chapter_heading.dart';
 import 'q_controls.dart';
 import 'q_pills.dart';
 import 'spotlight.dart';
@@ -36,60 +39,171 @@ class ThreadColumn extends StatelessWidget {
   }
 }
 
-/// Tab-screen header: the big title with its actions (circle buttons, or a
-/// MiniSegmented) on one row, and the `meta` subtitle on its own full-width
-/// line below. The subtitle never shares the row with the actions, so on a
-/// 360dp phone it doesn't wrap mid-phrase beside them.
+/// Fade for an [AnimatedSwitcher] that can return to a child while its old
+/// copy is still fading. The default fade reuses the child's key, so going
+/// A, B, A quickly throws "Duplicate keys found".
+Widget fadeSwap(Widget child, Animation<double> animation) =>
+    FadeTransition(opacity: animation, child: child);
+
+/// Height for a sideways row that is [base] tall at the default text size,
+/// where [text] of it is lines of text. Grows with larger text so labels
+/// are never cut.
+double textRowHeight(BuildContext context, double base, double text) {
+  // Small type grows faster than large type on Android, so measure the
+  // label size itself rather than scaling the whole block.
+  const label = 12.0;
+  final grow = MediaQuery.textScalerOf(context).scale(label) / label;
+  return base + math.max(0, (text * (grow - 1)).ceilToDouble());
+}
+
+/// Softens a side of a sideways-scrolling row while more of it waits there,
+/// where a [ThreadColumn] narrower than the screen would cut it at a hard line.
+class RowEdgeFade extends StatefulWidget {
+  final Widget child;
+
+  /// Fades on every screen size, for rows inside a sheet.
+  final bool always;
+
+  const RowEdgeFade({super.key, required this.child, this.always = false});
+
+  @override
+  State<RowEdgeFade> createState() => _RowEdgeFadeState();
+}
+
+class _RowEdgeFadeState extends State<RowEdgeFade> {
+  bool _before = false, _after = false;
+
+  bool _update(ScrollMetrics m) {
+    final before = m.extentBefore > 1, after = m.extentAfter > 1;
+    if (before != _before || after != _after) {
+      setState(() {
+        _before = before;
+        _after = after;
+      });
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fades =
+        widget.always || MediaQuery.sizeOf(context).width > kThreadMaxWidth;
+    const clear = Color(0x00000000), solid = Color(0xFF000000);
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (n) => _update(n.metrics),
+      child: NotificationListener<ScrollUpdateNotification>(
+        onNotification: (n) => _update(n.metrics),
+        child: ShaderMask(
+          // Kept in the tree so the row never loses its scroll position.
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (rect) {
+            final edge = (20 / rect.width).clamp(0.0, .5);
+            return LinearGradient(
+              colors: [
+                fades && _before ? clear : solid,
+                solid,
+                solid,
+                fades && _after ? clear : solid,
+              ],
+              stops: [0, edge, 1 - edge, 1],
+            ).createShader(rect);
+          },
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
+/// An illustrated masthead, with the art yielding space to larger text.
 class ScreenHeader extends StatelessWidget {
+  final JournalSection section;
   final String title;
   final String? subtitle;
   final List<Widget> actions;
-
+  final bool showIllustration;
   const ScreenHeader({
+    this.showIllustration = true,
     super.key,
+    required this.section,
     required this.title,
     this.subtitle,
     this.actions = const [],
   });
-
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(22, 18, 12, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    style: context.qt.titleScreen,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final show =
+          showIllustration &&
+          box.maxWidth >= 345 &&
+          MediaQuery.textScalerOf(context).scale(14) < 18;
+      return ChapterHeading(
+        section: section,
+        panoramic: true,
+        showIcon: show,
+        heading: (inset) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 10, 6),
+          // Every tab's header is this tall, with or without its picture, so
+          // what follows doesn't shift when the tab changes.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 60),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(title, style: context.qt.titleScreen),
+                      ),
+                      if (subtitle != null) ...[
+                        const SizedBox(height: 4),
+                        Text(subtitle!, style: context.qt.meta),
+                      ],
+                    ],
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              ...actions,
-            ],
-          ),
-          if (subtitle != null) ...[
-            const SizedBox(height: 8),
-            Padding(
-              // Line up with the title, clear of the actions' tap padding.
-              padding: const EdgeInsets.only(right: 10),
-              child: Text(subtitle!.toUpperCase(), style: context.qt.overline),
+                ?inset,
+                ...actions,
+              ],
             ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// The setup pages share the same illustrated heading within their scroll area.
+class SetupHeading extends StatelessWidget {
+  final JournalSection section;
+  final String title;
+  const SetupHeading({super.key, required this.section, required this.title});
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final show =
+          box.maxWidth >= 315 &&
+          MediaQuery.textScalerOf(context).scale(14) < 18;
+      return ChapterHeading(
+        section: section,
+        showIcon: show,
+        heading: (inset) => Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(title, style: context.qt.titleScreen),
+              ),
+            ),
+            if (inset != null) ...[const SizedBox(width: 12), inset],
           ],
-        ],
-      ),
-    );
-  }
+        ),
+      );
+    },
+  );
 }
 
 /// Back circle + title for pushed screens. [trailing] is an optional
@@ -100,7 +214,9 @@ class PushHeader extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onBack;
 
+  final JournalSection? section;
   const PushHeader({
+    this.section,
     super.key,
     this.title,
     this.subtitle,
@@ -144,6 +260,16 @@ class PushHeader extends StatelessWidget {
                     ],
                   ),
           ),
+          if (section != null &&
+              title != null &&
+              trailing == null &&
+              MediaQuery.sizeOf(context).width >= 355 &&
+              MediaQuery.textScalerOf(context).scale(16) <= 19 &&
+              MediaQuery.sizeOf(context).height > 520)
+            ChapterHeading(
+              section: section!,
+              heading: (inset) => inset ?? const SizedBox.shrink(),
+            ),
           ?trailing,
         ],
       ),
@@ -161,7 +287,9 @@ class ThreadPage extends StatelessWidget {
   final Widget? bottom;
   final bool showHeader;
 
+  final JournalSection section;
   const ThreadPage({
+    this.section = JournalSection.detail,
     super.key,
     this.title,
     this.subtitle,
@@ -174,6 +302,7 @@ class ThreadPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PageBackdrop(
+      section: section,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
@@ -183,6 +312,7 @@ class ThreadPage extends StatelessWidget {
               children: [
                 if (showHeader)
                   PushHeader(
+                    section: section,
                     title: title,
                     subtitle: subtitle,
                     trailing: trailing,
@@ -205,7 +335,7 @@ class ThreadPage extends StatelessWidget {
   }
 }
 
-/// Quiet card: a hairline outline on the page, no fill unless [color].
+/// Reading surface with a quiet edge.
 class QCard extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
@@ -217,7 +347,7 @@ class QCard extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
-    this.radius = 18,
+    this.radius = 22,
     this.color,
     this.onTap,
   });
@@ -228,7 +358,7 @@ class QCard extends StatelessWidget {
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: color ?? Colors.transparent,
+        color: color ?? context.q.surf.withValues(alpha: .94),
         borderRadius: BorderRadius.circular(radius),
         border: color == null ? Border.all(color: context.q.line) : null,
       ),
@@ -238,8 +368,7 @@ class QCard extends StatelessWidget {
   }
 }
 
-/// Rows between hairlines, straight on the page (Folio's quiet list).
-/// [color] brings back a filled container where one is really needed.
+/// Rows grouped on one surface.
 class GroupedList extends StatelessWidget {
   final List<Widget> children;
   final Color? color;
@@ -254,19 +383,12 @@ class GroupedList extends StatelessWidget {
       if (i > 0) rows.add(Divider(height: 1, thickness: 1, color: t.line));
       rows.add(children[i]);
     }
-    if (color != null) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Column(children: rows),
-      );
-    }
-    return DecoratedBox(
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        border: Border.symmetric(horizontal: BorderSide(color: t.line)),
+        color: color ?? t.surf,
+        border: Border.all(color: t.line),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(children: rows),
     );
@@ -317,7 +439,7 @@ class GroupedRow extends StatelessWidget {
                     Text(
                       title,
                       style: context.qt.rowTitle.copyWith(
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w700,
                         color: titleColor,
                       ),
                     ),

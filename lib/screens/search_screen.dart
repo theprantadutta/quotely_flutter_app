@@ -95,37 +95,52 @@ class _SearchScreenState extends State<SearchScreen> {
     final t = context.q;
     final empty = _people.isEmpty && _titles.isEmpty && _lines.isEmpty;
     return ThreadPage(
+      section: JournalSection.search,
       title: 'Search',
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: t.line),
+            // Open from the search action, settling on the focused field.
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: .87, end: 1),
+              duration: context.reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 245),
+              curve: Curves.easeOutCubic,
+              builder: (_, x, child) => Transform.scale(
+                scaleX: x,
+                alignment: Alignment.centerRight,
+                child: child,
               ),
-              child: TextField(
-                controller: _controller,
-                autofocus: true,
-                onChanged: _onChanged,
-                textInputAction: TextInputAction.search,
-                onSubmitted: (v) => _run(v.trim()),
-                style: context.qt.chip.copyWith(fontSize: 15),
-                decoration: InputDecoration(
-                  filled: false,
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  hintText: 'People, titles, topics…',
-                  prefixIcon: Icon(
-                    Icons.search_rounded,
-                    size: 18,
-                    color: t.mute,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(999),
+                  color: t.surf,
+                  border: Border.all(color: t.line),
+                ),
+                child: TextField(
+                  controller: _controller,
+                  autofocus: true,
+                  onChanged: _onChanged,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: (v) => _run(v.trim()),
+                  style: context.qt.chip.copyWith(fontSize: 15),
+                  decoration: InputDecoration(
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    hintText: 'People, titles, topics…',
+                    prefixIcon: Icon(
+                      Icons.search_rounded,
+                      size: 18,
+                      color: t.mute,
+                    ),
+                    prefixIconConstraints: const BoxConstraints(minWidth: 28),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  prefixIconConstraints: const BoxConstraints(minWidth: 28),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 14),
                 ),
               ),
             ),
@@ -135,12 +150,46 @@ class _SearchScreenState extends State<SearchScreen> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
                 if (_query.isEmpty)
-                  const EmptyState(
-                    pill: 'Search Quotely',
-                    message: 'Try “Mandela”, “One Piece” or “courage”.',
-                    action: AskForALinePrompt(
-                      text: 'Or ask for a line',
-                      source: AskSource.search,
+                  Padding(
+                    padding: const EdgeInsets.only(top: 14),
+                    child: Column(
+                      children: [
+                        Text(
+                          'Try one of these',
+                          style: context.qt.sectionTitle,
+                        ),
+                        const SizedBox(height: 16),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          alignment: WrapAlignment.center,
+                          children: [
+                            for (final word in const [
+                              'Mandela',
+                              'One Piece',
+                              'Courage',
+                            ])
+                              SuggestionChip(
+                                label: word,
+                                semanticLabel: 'Search for $word',
+                                onTap: () {
+                                  _controller.value = TextEditingValue(
+                                    text: word,
+                                    selection: TextSelection.collapsed(
+                                      offset: word.length,
+                                    ),
+                                  );
+                                  _onChanged(word);
+                                },
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 18),
+                        const AskForALinePrompt(
+                          text: 'Or ask for a line',
+                          source: AskSource.search,
+                        ),
+                      ],
                     ),
                   )
                 else if (!_loading && empty)
@@ -194,7 +243,10 @@ class _SearchScreenState extends State<SearchScreen> {
                     for (final m in _lines)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
-                        child: MessageBubble(message: m),
+                        child: QCard(
+                          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+                          child: MessageBubble(message: m),
+                        ),
                       ),
                   ],
                 ],

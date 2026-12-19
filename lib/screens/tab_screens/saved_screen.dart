@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+import '../../navigation/routes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../components/ask_sheet.dart';
@@ -175,9 +177,13 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
             SliverToBoxAdapter(
               child: ScreenHeader(
                 title: 'Saved',
+                showIllustration: total > 0,
+                section: JournalSection.saved,
                 subtitle: total == 1
-                    ? '1 thing worth keeping'
-                    : '$total things worth keeping',
+                    ? '1 saved item'
+                    : total == 0
+                    ? 'Your personal library'
+                    : '$total saved items',
                 actions: [
                   if (total > 0)
                     CircleIconButton(
@@ -286,10 +292,40 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
 
   Widget _empty(int total, CollectionSummary? collection) {
     if (total == 0) {
-      return const EmptyState(
-        pill: 'Nothing saved yet',
-        message: 'Tap the heart on any quote, scene or fact to keep it here.',
-        action: AskForALinePrompt(text: 'Or ask for a line to keep'),
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
+        child: QCard(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 34),
+          child: Column(
+            children: [
+              Image.asset(
+                JournalSection.saved.artwork(context),
+                width: 172,
+                excludeFromSemantics: true,
+              ),
+              const SizedBox(height: 22),
+              Text(
+                'Nothing saved yet',
+                style: context.qt.sectionTitle,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'Tap the heart on a quote, scene or fact to keep it here.',
+                textAlign: TextAlign.center,
+                style: context.qt.body,
+              ),
+              const SizedBox(height: 24),
+              PrimaryButton(
+                label: 'Discover quotes',
+                icon: Icons.arrow_forward_rounded,
+                onPressed: () => context.go(Routes.today),
+              ),
+              const SizedBox(height: 10),
+              const AskForALinePrompt(text: 'Or ask for a line to keep'),
+            ],
+          ),
+        ),
       );
     }
     if (_query.trim().isNotEmpty) {
@@ -382,7 +418,8 @@ class _SearchField extends StatelessWidget {
       textInputAction: TextInputAction.search,
       style: context.qt.chip.copyWith(fontSize: 14),
       decoration: InputDecoration(
-        fillColor: Colors.transparent,
+        filled: true,
+        fillColor: t.surf,
         hintText: 'Search your saved',
         prefixIcon: Icon(Icons.search_rounded, size: 18, color: t.mute),
         border: border(t.line),
@@ -446,7 +483,7 @@ class _SavedCard extends ConsumerWidget {
     final text = Text(
       m.text,
       style: context.qt.quoteCompact.copyWith(
-        fontSize: 16 * context.qt.quoteScale,
+        fontSize: 20 * context.qt.quoteScale,
       ),
     );
     // Read in order: the line, who said it, the tags, then the buttons. The
@@ -459,9 +496,10 @@ class _SavedCard extends ConsumerWidget {
         onTap: () => openSender(context, m),
         onLongPress: () => showMessageActions(context, ref, m),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 14, 4, 6),
+          padding: const EdgeInsets.fromLTRB(19, 17, 8, 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
+            color: t.surf,
             border: Border.all(color: t.line),
           ),
           child: Column(

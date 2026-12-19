@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- launch_mark before it opens: where launch_mark_animated starts. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <group
+        android:scaleX="1.5556"
+        android:scaleY="1.5556"
+        android:translateX="66.22"
+        android:translateY="66.22">
+        <group
+            android:name="sun"
+            android:pivotX="50"
+            android:pivotY="38"
+            android:scaleX="0.7"
+            android:scaleY="0.7"
+            android:translateY="22">
+            <path
+                android:name="sun_fill"
+                android:fillAlpha="0"
+                android:fillColor="@color/launch_sun"
+                android:pathData="M33,38 A17,17 0 1,1 67,38 A17,17 0 1,1 33,38 Z" />
+        </group>
+        <group
+            android:name="left"
+            android:pivotX="50"
+            android:scaleX="0.08">
+            <path
+                android:name="left_fill"
+                android:fillAlpha="0"
+                android:fillColor="@color/launch_page_left"
+                android:pathData="M50,47 C42,38 27,36 14,41 V73 C27,68 42,70 50,79 Z" />
+        </group>
+        <group
+            android:name="right"
+            android:pivotX="50"
+            android:scaleX="0.08">
+            <path
+                android:name="right_fill"
+                android:fillAlpha="0"
+                android:fillColor="@color/launch_page_right"
+                android:pathData="M50,47 C58,38 73,36 86,41 V73 C73,68 58,70 50,79 Z" />
+        </group>
+        <path
+            android:name="spine"
+            android:strokeAlpha="0"
+            android:pathData="M50,47 V79"
+            android:strokeColor="@color/quotely_page"
+            android:strokeWidth="1.6" />
+    </group>
+</vector>

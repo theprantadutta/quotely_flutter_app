@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quotely_flutter_app/components/thread/thread.dart';
+import 'package:quotely_flutter_app/constants/responsive.dart';
 import 'package:quotely_flutter_app/dtos/media_title_dto.dart';
 import 'package:quotely_flutter_app/dtos/quote_dto.dart';
 import 'package:quotely_flutter_app/dtos/scene_quote_dto.dart';
@@ -33,6 +34,99 @@ Widget _host(Widget child, {Brightness brightness = Brightness.light}) =>
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  test('Alpine is the new default', () async {
+    final s = await AppearanceSettings.load(
+      await SharedPreferences.getInstance(),
+    );
+    expect(s.backdrop, BackdropStyle.alpine);
+  });
+
+  for (final b in Brightness.values) {
+    for (final size in const [
+      Size(360, 780),
+      Size(800, 1340),
+      Size(1024, 768),
+    ]) {
+      testWidgets('Alpine reading layout $b $size', (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = size;
+        addTearDown(tester.view.reset);
+        final wide = size.width > size.height && size.shortestSide >= 600;
+        await tester.pumpWidget(
+          _host(
+            Builder(
+              builder: (context) {
+                expect(isTabletLandscape(context), wide);
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        );
+        var asked = false;
+        final bar = ThreadBottomNav(
+          currentIndex: 0,
+          onTap: (_) {},
+          vertical: wide,
+        );
+        await tester.pumpWidget(
+          _host(
+            Scaffold(
+              bottomNavigationBar: wide ? null : bar,
+              body: Row(
+                children: [
+                  if (wide) bar,
+                  Expanded(
+                    child: ReadingStage(
+                      header: const SizedBox(height: 60),
+                      pages: const Center(child: Text('Reading')),
+                      count: 4,
+                      index: 1,
+                      actions: SpotlightRail(
+                        message: null,
+                        onAsk: () => asked = true,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            brightness: b,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(AlpineSky), findsOneWidget);
+        expect(
+          tester.getCenter(find.text('Ask')).dy,
+          greaterThan(tester.getCenter(find.text('Reading')).dy),
+        );
+        expect(find.text('Quotely'), wide ? findsOneWidget : findsNothing);
+        await tester.tap(find.text('Ask'));
+        expect(asked, isTrue);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  testWidgets('reduced motion shows the reading immediately', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        const MediaQuery(
+          data: MediaQueryData(disableAnimations: true),
+          child: AlpineArrival(child: Text('Ready')),
+        ),
+      ),
+    );
+    expect(
+      find.descendant(
+        of: find.byType(AlpineArrival),
+        matching: find.byType(Opacity),
+      ),
+      findsNothing,
+    );
+    expect(find.text('Ready'), findsOneWidget);
+  });
 
   group('tokens', () {
     test('button text on every accent meets 4.5:1 in both themes', () {

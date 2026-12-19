@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- FCM small-icon accent: terracotta, the default accent (QBrand.accent). -->
-    <color name="quotely_accent">#A5492B</color>
+    <color name="quotely_accent">#A33D39</color>
+    <!-- The window behind Flutter: the app's page (tokens.dart bg), so resizes
+         and rotations never flash white. Night is in values-night. -->
+    <color name="quotely_page">#FAF6F0</color>
+    <color name="launch_page_left">#272034</color>
+    <color name="launch_page_right">#52364C</color>
+    <color name="launch_sun">#ED6143</color>
 </resources>

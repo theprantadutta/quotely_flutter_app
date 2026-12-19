@@ -3,11 +3,11 @@
      Colours are the app's Spotlight tokens (lib/theme/tokens.dart); the night
      values are in values-night/qotd_widget.xml. -->
 <resources>
-    <color name="qotd_widget_bg">#F3EEE5</color>
-    <color name="qotd_widget_ink">#1D1915</color>
-    <color name="qotd_widget_mute">#6F665B</color>
+    <color name="qotd_widget_bg">#FAF6F0</color>
+    <color name="qotd_widget_ink">#272034</color>
+    <color name="qotd_widget_mute">#655E70</color>
     <!-- bg at 70%, PosterWash's light wash. -->
-    <color name="qotd_widget_wash">#B3F3EEE5</color>
+    <color name="qotd_widget_wash">#B3FAF6F0</color>
 
     <dimen name="qotd_widget_radius">16dp</dimen>
 

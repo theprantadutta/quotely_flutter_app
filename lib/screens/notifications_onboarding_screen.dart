@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -47,8 +46,6 @@ class _NotificationsOnboardingScreenState
   @override
   void initState() {
     super.initState();
-    // Can be the launch destination, so it must clear the splash.
-    FlutterNativeSplash.remove();
     _load();
   }
 
@@ -126,6 +123,7 @@ class _NotificationsOnboardingScreenState
   Widget build(BuildContext context) {
     final types = kNotificationTypes.where((t) => t.inPrimer).toList();
     return PageBackdrop(
+      section: JournalSection.reminders,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
@@ -144,12 +142,9 @@ class _NotificationsOnboardingScreenState
                           ),
                         ),
                       const SizedBox(height: 6),
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          'When should we text you?',
-                          style: context.qt.titleScreen,
-                        ),
+                      SetupHeading(
+                        section: JournalSection.reminders,
+                        title: 'When should we text you?',
                       ),
                       const SizedBox(height: 6),
                       Text(

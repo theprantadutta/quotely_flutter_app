@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -43,14 +42,6 @@ class _InterestsScreenState extends ConsumerState<InterestsScreen> {
   int _factsShown = _factBatch;
   bool _seeded = false;
   bool _saving = false;
-
-  @override
-  void initState() {
-    super.initState();
-    // The router can land here directly on a fresh launch; only onboarding
-    // and Today remove the native splash otherwise.
-    FlutterNativeSplash.remove();
-  }
 
   @override
   void dispose() {
@@ -185,6 +176,7 @@ class _InterestsScreenState extends ConsumerState<InterestsScreen> {
         : const SizedBox.shrink();
 
     return PageBackdrop(
+      section: JournalSection.people,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
@@ -209,14 +201,11 @@ class _InterestsScreenState extends ConsumerState<InterestsScreen> {
                           ),
                         ),
                       const SizedBox(height: 6),
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          widget.isEditing
-                              ? 'Your interests'
-                              : 'What should we talk about?',
-                          style: context.qt.titleScreen,
-                        ),
+                      SetupHeading(
+                        section: JournalSection.people,
+                        title: widget.isEditing
+                            ? 'Your interests'
+                            : 'What should we talk about?',
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -233,7 +222,7 @@ class _InterestsScreenState extends ConsumerState<InterestsScreen> {
                         }),
                         style: context.qt.chip.copyWith(fontSize: 14),
                         decoration: InputDecoration(
-                          fillColor: Colors.transparent,
+                          fillColor: t.surf,
                           hintText: 'Search topics',
                           prefixIcon: Icon(
                             Icons.search_rounded,

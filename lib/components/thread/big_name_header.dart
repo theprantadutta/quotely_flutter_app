@@ -4,10 +4,7 @@ import '../../theme/app_theme.dart';
 import 'q_controls.dart';
 import 'q_image.dart';
 
-/// Header for an author or a title, built on extreme scale: the name very
-/// large, everything around it tiny, nothing in between. It sits in three
-/// planes: the portrait or poster at the back, fading into the page, the
-/// name over its faded lower part, and the actions in front.
+/// Portrait and typeset name stay in separate columns when space permits.
 class BigNameHeader extends StatelessWidget {
   final String name;
   final String? imageUrl;
@@ -41,9 +38,9 @@ class BigNameHeader extends StatelessWidget {
     this.heroTag,
   });
 
-  static const _maxSize = 84.0;
-  static const _minSize = 34.0;
-  static const _maxLines = 4;
+  static const _maxSize = 44.0;
+  static const _minSize = 28.0;
+  static const _maxLines = 2;
 
   /// The largest size at which every word fits on a line and the name takes
   /// at most [_maxLines] lines. Never scaled by the system text size: it is
@@ -87,13 +84,21 @@ class BigNameHeader extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final w = constraints.maxWidth;
-          final imageW = (w * 0.46).clamp(132.0, 220.0);
+          final inline =
+              hasImage &&
+              w >= 300 &&
+              MediaQuery.textScalerOf(context).scale(14) < 20;
+          final imageW = (w * .30).clamp(88.0, 152.0);
           final imageH = imageW / imageAspect;
-          final base = qt.titlePush.copyWith(
-            height: 0.92,
+          final base = qt.titleDetail.copyWith(
+            height: 1.07,
             letterSpacing: -0.02 * _maxSize,
           );
-          final size = fitSize(name, base.copyWith(letterSpacing: 0), w);
+          final size = fitSize(
+            name,
+            base.copyWith(letterSpacing: 0),
+            inline ? w - imageW - 18 : w,
+          );
           final nameStyle = base.copyWith(
             fontSize: size,
             letterSpacing: -0.02 * size,
@@ -102,6 +107,13 @@ class BigNameHeader extends StatelessWidget {
           final words = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (overline != null && overline!.isNotEmpty) ...[
+                Text(
+                  overline!.toUpperCase(),
+                  style: qt.overline.copyWith(color: context.q.acc),
+                ),
+                const SizedBox(height: 8),
+              ],
               Semantics(
                 header: true,
                 child: Text(
@@ -114,7 +126,7 @@ class BigNameHeader extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text(
                   caption!.toUpperCase(),
-                  maxLines: 2,
+                  maxLines: 4,
                   overflow: TextOverflow.ellipsis,
                   style: qt.overline,
                 ),
@@ -125,40 +137,24 @@ class BigNameHeader extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Stack(
+              Flex(
+                direction: inline ? Axis.horizontal : Axis.vertical,
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: inline
+                    ? CrossAxisAlignment.center
+                    : CrossAxisAlignment.start,
                 children: [
-                  // Keeps the faded bottom of the picture inside the header
-                  // when the name is short.
-                  if (hasImage) SizedBox(height: imageH * 0.92, width: w),
-                  if (hasImage)
-                    Positioned(
-                      top: 0,
-                      right: 0,
-                      child: _FadedPicture(
-                        url: imageUrl!,
-                        width: imageW,
-                        height: imageH,
-                        heroTag: heroTag,
-                        name: name,
-                      ),
+                  if (hasImage) ...[
+                    _CoverPicture(
+                      url: imageUrl!,
+                      width: imageW,
+                      height: imageH,
+                      heroTag: heroTag,
+                      name: name,
                     ),
-                  Padding(
-                    // The name starts over the faded lower part of the picture.
-                    padding: EdgeInsets.only(top: hasImage ? imageH * 0.6 : 8),
-                    child: words,
-                  ),
-                  if (overline != null && overline!.isNotEmpty)
-                    Positioned(
-                      top: 4,
-                      left: 0,
-                      right: hasImage ? imageW + 12 : 0,
-                      child: Text(
-                        overline!.toUpperCase(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: qt.overline,
-                      ),
-                    ),
+                    const SizedBox(width: 18, height: 14),
+                  ],
+                  if (inline) Expanded(child: words) else words,
                 ],
               ),
               if (actions.isNotEmpty) ...[
@@ -183,15 +179,15 @@ class BigNameHeader extends StatelessWidget {
   }
 }
 
-/// The picture behind the name, fading out downwards into the page.
-class _FadedPicture extends StatelessWidget {
+/// A framed portrait or poster with an unobstructed bottom edge.
+class _CoverPicture extends StatelessWidget {
   final String url;
   final double width;
   final double height;
   final Object? heroTag;
   final String name;
 
-  const _FadedPicture({
+  const _CoverPicture({
     required this.url,
     required this.width,
     required this.height,
@@ -201,16 +197,19 @@ class _FadedPicture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget picture = ShaderMask(
-      blendMode: BlendMode.dstIn,
-      shaderCallback: (rect) => const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0x00FFFFFF)],
-        stops: [0, 0.35, 1],
-      ).createShader(rect),
+    Widget picture = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: context.q.scrim.withValues(alpha: .14),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
       child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+        borderRadius: BorderRadius.circular(18),
         child: QNetworkImage(
           url: url,
           width: width,
@@ -225,7 +224,7 @@ class _FadedPicture extends StatelessWidget {
   }
 }
 
-/// A filled ink pill: the one main action on a header (Follow).
+/// A filled accent pill: the one main action on a header (Follow).
 class InkPill extends StatelessWidget {
   final String label;
   final bool filled;
@@ -256,15 +255,17 @@ class InkPill extends StatelessWidget {
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           decoration: BoxDecoration(
-            color: filled ? t.ink : null,
+            color: filled ? t.acc : null,
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: t.ink),
+            border: Border.all(
+              color: filled ? t.acc : t.ink.withValues(alpha: .28),
+            ),
           ),
           child: Text(
             label,
             style: context.qt.chip.copyWith(
               fontWeight: FontWeight.w600,
-              color: filled ? t.bg : t.ink,
+              color: filled ? t.onAcc : t.ink,
             ),
           ),
         ),

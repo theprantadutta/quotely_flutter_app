@@ -262,6 +262,7 @@ class _PastMessagesScreenState extends ConsumerState<PastMessagesScreen> {
     }
 
     return ThreadPage(
+      section: JournalSection.detail,
       title: 'Past messages',
       subtitle: 'Everything we’ve sent you',
       body: Column(
@@ -372,9 +373,10 @@ class _ArchiveRow extends ConsumerWidget {
                 duration: const Duration(milliseconds: 600),
                 padding: const EdgeInsets.fromLTRB(15, 13, 15, 13),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
+                  color: t.surf,
+                  borderRadius: BorderRadius.circular(19),
                   border: Border.all(
-                    color: highlighted ? t.ink : t.line,
+                    color: highlighted ? t.acc : t.line,
                     width: highlighted ? 2 : 1,
                   ),
                 ),

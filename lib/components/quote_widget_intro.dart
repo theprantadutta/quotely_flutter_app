@@ -48,8 +48,7 @@ class QuoteWidgetIntro {
   }
 
   /// Not yet shown, onboarding finished (the same three gates as the router),
-  /// and not the first open. Content-first installs get Today's widget card
-  /// instead (see FirstRunCards).
+  /// and not the first open. Content-first installs can find widgets in Settings.
   static bool shouldShow(SharedPreferences prefs) =>
       platformSupported &&
       !FirstRun.isContentFirstIn(prefs) &&

@@ -290,7 +290,7 @@ class PushNotifications {
           priority: Priority.max,
           // White silhouette small icon + brand accent (terracotta).
           icon: '@drawable/ic_notification',
-          color: Color(0xFFA5492B), // QBrand.accent
+          color: Color(0xFFA33D39), // QBrand.accent
         );
 
     const NotificationDetails notificationDetails = NotificationDetails(

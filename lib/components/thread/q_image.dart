@@ -61,20 +61,32 @@ class ImageFallback extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.q;
+    if (initials != null && initials!.isNotEmpty) {
+      final shade = const [
+        Color(0xffc36c43),
+        Color(0xff7267c2),
+        Color(0xff178572),
+        Color(0xffb2456d),
+      ][initials!.codeUnitAt(0) % 4];
+      return ColoredBox(
+        color: Color.alphaBlend(
+          shade.withValues(alpha: t.isDark ? .42 : .2),
+          t.surf,
+        ),
+        child: Center(
+          child: Text(
+            initials!,
+            style: context.qt.sectionTitle.copyWith(
+              fontSize: fontSize,
+              color: t.ink,
+            ),
+          ),
+        ),
+      );
+    }
     return CustomPaint(
       painter: StripePainter(stripe: t.ph, base: t.surf),
-      child: initials == null
-          ? const SizedBox.expand()
-          : Center(
-              child: Text(
-                initials!,
-                style: context.qt.label.copyWith(
-                  fontSize: fontSize,
-                  fontWeight: FontWeight.w600,
-                  color: t.mute,
-                ),
-              ),
-            ),
+      child: const SizedBox.expand(),
     );
   }
 }
@@ -201,7 +213,9 @@ class BrandAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Image.asset(
-      'assets/brand/app/avatar-256.png',
+      context.q.isDark
+          ? 'assets/brand/app/avatar-night.png'
+          : 'assets/brand/app/avatar-256.png',
       width: size,
       height: size,
       cacheWidth: 128,
@@ -210,8 +224,7 @@ class BrandAvatar extends StatelessWidget {
   }
 }
 
-/// The app icon (About, notifications primer). One logo in both themes:
-/// it is the icon people tap, so it stays the same.
+/// Alpine tile for the current appearance.
 class BrandIcon extends StatelessWidget {
   final double size;
   final double radius;
@@ -223,7 +236,9 @@ class BrandIcon extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: Image.asset(
-        'assets/brand/app/logo-512.png',
+        context.q.isDark
+            ? 'assets/brand/app/logo-night.png'
+            : 'assets/brand/app/logo-512.png',
         width: size,
         height: size,
         cacheWidth: 256,

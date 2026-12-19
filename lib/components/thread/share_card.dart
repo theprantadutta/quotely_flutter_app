@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../riverpods/scene_providers.dart';
 import '../../theme/app_theme.dart';
 import 'q_image.dart';
+import 'alpine.dart';
 import 'spotlight.dart' show DayGlow;
 import 'thread_message.dart';
 
@@ -96,7 +97,14 @@ Future<ShareBackground?> loadShareBackground(
   if (!context.mounted) return null;
   final pending = <Future<void>>[
     precacheImage(
-      ResizeImage(const AssetImage(kBrandLogoAsset), width: 256),
+      ResizeImage(
+        AssetImage(
+          context.q.isDark
+              ? 'assets/brand/app/logo-night.png'
+              : kBrandLogoAsset,
+        ),
+        width: 256,
+      ),
       context,
     ),
   ];
@@ -387,12 +395,17 @@ class ShareCardMark extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(
-            'Wisdom, one message at a time'.toUpperCase(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.end,
-            style: context.qt.overline.copyWith(fontSize: 8.5),
+          // Shrinks to fit: a shared image can't show a cut-off tagline.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Text(
+              'Wisdom, one message at a time'.toUpperCase(),
+              maxLines: 1,
+              softWrap: false,
+              textScaler: TextScaler.noScaling,
+              style: context.qt.overline.copyWith(fontSize: 8.5),
+            ),
           ),
         ),
       ],
@@ -448,6 +461,7 @@ class ShareCardBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (backdrop) {
+    BackdropStyle.alpine => const AlpineSky(),
     BackdropStyle.plain => ColoredBox(color: context.q.bg),
     BackdropStyle.poster when poster != null => _Wash(poster: poster!),
     _ => DayGlow(day: day ?? DateTime.now()),

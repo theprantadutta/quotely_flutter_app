@@ -97,10 +97,7 @@ class _ConsentSheetState extends State<_ConsentSheet> {
     final qt = context.qt;
     TextSpan link(String text, String title, String file) => TextSpan(
       text: text,
-      style: qt.body.copyWith(
-        color: t.accInk,
-        fontWeight: FontWeight.w700,
-      ),
+      style: qt.body.copyWith(color: t.accInk, fontWeight: FontWeight.w700),
       recognizer: TapGestureRecognizer()
         ..onTap = () => showLegalSheet(context, title: title, file: file),
     );

@@ -17,8 +17,7 @@ enum FirstRunFlow {
   /// The pages before Today: welcome, interests, notifications, widget.
   legacy('legacy'),
 
-  /// Straight to Today's content; setup comes later as cards on Today
-  /// (see FirstRunCards).
+  /// Open Today directly. Optional setup lives in Settings.
   contentFirst('content_first');
 
   final String wire;

@@ -49,7 +49,6 @@ dependencies:
   # Already pulled in by flutter_local_notifications; the daily quote builds
   # its TZDateTime (in UTC) with it.
   timezone: ^0.11.2
-  flutter_native_splash: ^2.4.2
   device_info_plus: ^13.1.0
   url_launcher: ^6.3.1
   permission_handler: ^13.0.2
@@ -99,21 +98,22 @@ flutter:
 
   # Bundled (not fetched at runtime) so the app looks right offline.
   fonts:
-    - family: SchibstedGrotesk
+    - family: Manrope
       fonts:
-        - asset: assets/fonts/SchibstedGrotesk-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/SchibstedGrotesk-Medium.ttf
+        - asset: assets/fonts/Manrope-Medium.ttf
           weight: 500
-        - asset: assets/fonts/SchibstedGrotesk-SemiBold.ttf
+        - asset: assets/fonts/Manrope-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/SchibstedGrotesk-Bold.ttf
+        - asset: assets/fonts/Manrope-Bold.ttf
           weight: 700
-    - family: InstrumentSerif
+        - asset: assets/fonts/Manrope-ExtraBold.ttf
+          weight: 800
+    - family: Newsreader
       fonts:
-        - asset: assets/fonts/InstrumentSerif-Regular.ttf
-        - asset: assets/fonts/InstrumentSerif-Italic.ttf
-          style: italic
+        - asset: assets/fonts/Newsreader-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Newsreader-SemiBold.ttf
+          weight: 600
     - family: IBMPlexMono
       fonts:
         - asset: assets/fonts/IBMPlexMono-Medium.ttf
@@ -126,7 +126,7 @@ flutter_launcher_icons:
   ios: true
   image_path: "assets/brand/master/quotely-icon-light-square-1024.png"
   remove_alpha_ios: true
-  # The paper-and-glow ground as an image, so the adaptive icon matches the
+  # The Alpine ground as an image, so the adaptive icon matches the
   # iOS and legacy icons exactly.
   adaptive_icon_background: "assets/brand/android/adaptive/ic_launcher_background.png"
   adaptive_icon_foreground: "assets/brand/android/adaptive/ic_launcher_foreground.png"

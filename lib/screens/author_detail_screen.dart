@@ -176,30 +176,30 @@ class _AuthorDetailScreenState extends ConsumerState<AuthorDetailScreen> {
   Widget _quote(QuoteDto q, int i, AuthorDto author) => Entrance(
     key: ValueKey(q.id),
     index: i % 8,
-    child: MessageBubble(
-      message: ThreadMessage.fromQuote(q, senderImageUrl: author.imageUrl),
-      variant: BubbleVariant.compact,
-      showSender: false,
-      avatarSize: 30,
+    child: QCard(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      child: MessageBubble(
+        message: ThreadMessage.fromQuote(q, senderImageUrl: author.imageUrl),
+        variant: BubbleVariant.compact,
+        showSender: false,
+        avatarSize: 30,
+      ),
     ),
   );
 
   Widget _quoteList(List<QuoteDto> quotes, AuthorDto author) => SliverPadding(
-    padding: const EdgeInsets.symmetric(horizontal: 22),
+    padding: const EdgeInsets.symmetric(horizontal: 16),
     sliver: SliverList.separated(
       itemCount: quotes.length,
-      separatorBuilder: (context, _) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 18),
-        child: Divider(height: 1, color: context.q.line),
-      ),
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, i) => _quote(quotes[i], i, author),
     ),
   );
 
   static Widget _divider(String text) => SliverToBoxAdapter(
     child: Padding(
-      padding: const EdgeInsets.only(top: 26, bottom: 12),
-      child: TimeDivider(text),
+      padding: const EdgeInsets.fromLTRB(20, 26, 20, 12),
+      child: SectionOverline(text, padding: EdgeInsets.zero),
     ),
   );
 
@@ -210,6 +210,7 @@ class _AuthorDetailScreenState extends ConsumerState<AuthorDetailScreen> {
     if (author != null) _record(author);
 
     return ThreadPage(
+      section: JournalSection.people,
       trailing: author == null
           ? null
           : CircleIconButton(
@@ -356,21 +357,23 @@ class _Related extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 92,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        itemCount: authors.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 14),
-        itemBuilder: (context, i) {
-          final a = authors[i];
-          return StoryAvatar(
-            name: a.name.split(' ').last,
-            imageUrl: a.imageUrl,
-            isNew: false,
-            onTap: () => context.push(Routes.author(a.slug)),
-          );
-        },
+      height: textRowHeight(context, 92, 20),
+      child: RowEdgeFade(
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          itemCount: authors.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 14),
+          itemBuilder: (context, i) {
+            final a = authors[i];
+            return StoryAvatar(
+              name: a.name.split(' ').last,
+              imageUrl: a.imageUrl,
+              isNew: false,
+              onTap: () => context.push(Routes.author(a.slug)),
+            );
+          },
+        ),
       ),
     );
   }

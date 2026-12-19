@@ -51,19 +51,16 @@ void main() {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(
       _host(
-        Row(
-          children: [
-            Expanded(
-              child: SpotlightEntry(
-                message: ThreadMessage.fromQuote(_quote),
-                eyebrow: 'Quote of the day',
-              ),
-            ),
-            SpotlightRail(
-              message: ThreadMessage.fromQuote(_quote),
-              onAsk: () {},
-            ),
-          ],
+        ReadingStage(
+          header: const SizedBox.shrink(),
+          pages: SpotlightEntry(
+            message: ThreadMessage.fromQuote(_quote),
+            eyebrow: 'Quote of the day',
+          ),
+          actions: SpotlightRail(
+            message: ThreadMessage.fromQuote(_quote),
+            onAsk: () {},
+          ),
         ),
       ),
     );

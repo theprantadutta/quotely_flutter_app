@@ -116,5 +116,4 @@ Regenerating icons and splash after a brand change:
 ```bash
 python tools/compose_brand_assets.py
 dart run flutter_launcher_icons
-dart run flutter_native_splash:create
 ```

@@ -8,12 +8,13 @@ import '../../riverpods/scene_providers.dart';
 import '../../services/app_analytics.dart';
 import '../../services/facts_game.dart';
 import '../../theme/app_theme.dart';
+import 'alpine.dart';
 import 'message_actions.dart';
 import 'q_controls.dart';
 import 'q_sheet.dart';
 import 'share_card.dart';
 
-/// One dot per question of the day: accent for right, a muted fill for
+/// One dot per question of the day: [color] for right, a muted fill for
 /// wrong, an empty ring for not answered yet.
 class FactsScoreDots extends StatelessWidget {
   final List<bool> results;
@@ -21,12 +22,16 @@ class FactsScoreDots extends StatelessWidget {
   final double size;
   final double gap;
 
+  /// Ink by default, which reads on every share backdrop.
+  final Color? color;
+
   const FactsScoreDots({
     super.key,
     required this.results,
     this.total = kFactsPerDay,
     this.size = 12,
     this.gap = 8,
+    this.color,
   });
 
   @override
@@ -51,7 +56,7 @@ class FactsScoreDots extends StatelessWidget {
                 color: i >= results.length
                     ? Colors.transparent
                     : results[i]
-                    ? t.ink
+                    ? color ?? t.ink
                     : t.mute.withValues(alpha: 0.32),
                 border: i >= results.length
                     ? Border.all(color: t.line, width: 1.5)
@@ -65,8 +70,26 @@ class FactsScoreDots extends StatelessWidget {
   }
 }
 
-/// The end of the day's round: the score large in the serif, a verdict,
-/// the dots, the streak, then Share my score and Browse facts.
+/// The card a fact is played on; the score takes its place at the end.
+BoxDecoration factCardDecoration(BuildContext context) => BoxDecoration(
+  gradient: LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      context.q.surf,
+      Color.alphaBlend(
+        JournalSection.facts.tint(context).withValues(alpha: .12),
+        context.q.surf,
+      ),
+    ],
+  ),
+  borderRadius: BorderRadius.circular(26),
+  border: Border.all(color: context.q.line),
+);
+
+/// The end of the day's round, on the same card as the questions: the score
+/// large in the serif, a verdict, the dots and the streak, with Share score
+/// and Browse facts where False and True were.
 class FactsResultCard extends StatelessWidget {
   final FactsRound round;
   final int streak;
@@ -89,64 +112,77 @@ class FactsResultCard extends StatelessWidget {
     final qt = context.qt;
     final streakLabel = factsStreakLabel(streak);
     final bestLine = best > streak ? 'Best $best' : null;
+    final bar = MediaQuery.paddingOf(context).bottom;
     return LayoutBuilder(
       builder: (context, box) => SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(26, 6, 26, 16),
+        padding: EdgeInsets.fromLTRB(22, 6, 22, 16 + bar),
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            minHeight: (box.maxHeight - 22).clamp(0, double.infinity),
+            minHeight: (box.maxHeight - 22 - bar).clamp(0, double.infinity),
           ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 18),
-                  Text('TODAY’S ROUND', style: qt.overline),
-                  const SizedBox(height: 14),
-                  Semantics(
-                    label: '${round.correct} out of $kFactsPerDay today',
-                    excludeSemantics: true,
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(text: '${round.correct}/$kFactsPerDay'),
-                          TextSpan(
-                            text: ' today',
-                            style: qt.quoteFact.copyWith(color: t.mute),
-                          ),
-                        ],
-                      ),
-                      style: qt.quoteSpotlight.copyWith(
-                        fontSize: 72,
-                        height: 1,
-                        color: t.ink,
+              const SizedBox(height: 4),
+              Container(
+                width: double.infinity,
+                decoration: factCardDecoration(context),
+                padding: const EdgeInsets.fromLTRB(18, 30, 18, 30),
+                child: Column(
+                  children: [
+                    Text(
+                      'TODAY’S ROUND',
+                      style: qt.overline.copyWith(color: t.acc),
+                    ),
+                    const SizedBox(height: 18),
+                    Semantics(
+                      label: '${round.correct} out of $kFactsPerDay today',
+                      excludeSemantics: true,
+                      child: Text(
+                        '${round.correct}/$kFactsPerDay',
+                        style: qt.quoteSpotlight.copyWith(
+                          fontSize: 76,
+                          height: 1,
+                          color: t.ink,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(factsVerdict(round.correct), style: qt.sectionTitle),
-                  const SizedBox(height: 26),
-                  FactsScoreDots(results: round.results, size: 14, gap: 9),
-                  const SizedBox(height: 26),
-                  Container(width: 28, height: 2, color: t.ink),
-                  const SizedBox(height: 12),
-                  Text(
-                    [?streakLabel, ?bestLine].join(' · '),
-                    style: qt.rowTitle,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'A new round of $kFactsPerDay arrives tomorrow.',
-                    style: qt.meta,
-                  ),
-                ],
+                    const SizedBox(height: 14),
+                    Text(
+                      factsVerdict(round.correct),
+                      textAlign: TextAlign.center,
+                      style: qt.sectionTitle,
+                    ),
+                    const SizedBox(height: 24),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: FactsScoreDots(
+                        results: round.results,
+                        size: 14,
+                        gap: 9,
+                        color: t.acc,
+                      ),
+                    ),
+                    const SizedBox(height: 26),
+                    Container(width: 30, height: 2, color: t.acc),
+                    const SizedBox(height: 16),
+                    Text(
+                      [?streakLabel, ?bestLine].join(' · '),
+                      textAlign: TextAlign.center,
+                      style: qt.rowTitle,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'A new round of $kFactsPerDay arrives tomorrow.',
+                      textAlign: TextAlign.center,
+                      style: qt.meta,
+                    ),
+                  ],
+                ),
               ),
               Padding(
-                padding: const EdgeInsets.only(top: 28),
+                padding: const EdgeInsets.only(top: 18),
                 child: Row(
                   children: [
                     Expanded(

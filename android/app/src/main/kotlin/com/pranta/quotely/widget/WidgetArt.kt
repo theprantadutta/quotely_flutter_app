@@ -79,16 +79,16 @@ object WidgetArt {
     private const val SECONDARY_ALPHA = 163 // 64%
 
     /** The page colours (Spotlight tokens: paper and night). */
-    const val PAGE_LIGHT = 0xFFF3EEE5.toInt()
-    const val PAGE_DARK = 0xFF15120F.toInt()
+    const val PAGE_LIGHT = 0xFFFAF6F0.toInt()
+    const val PAGE_DARK = 0xFF171623.toInt()
 
     /** The text colours (ink, and parchment at night), as values/qotd_widget.xml. */
-    const val INK_LIGHT = 0xFF1D1915.toInt()
-    const val INK_DARK = 0xFFEEE7DB.toInt()
+    const val INK_LIGHT = 0xFF272034.toInt()
+    const val INK_DARK = 0xFFFCF5EC.toInt()
 
     /** The page colour over the poster: paper at 70%, night at 72% (PosterWash). */
-    const val WASH_LIGHT = 0xB3F3EEE5.toInt()
-    const val WASH_DARK = 0xB815120F.toInt()
+    const val WASH_LIGHT = 0xB3FAF6F0.toInt()
+    const val WASH_DARK = 0xB8171623.toInt()
 
     /** The first glow (clay), for when the app hasn't saved any yet. */
     private const val GLOW_LIGHT_DEFAULT = 0xFFF2A07E.toInt()

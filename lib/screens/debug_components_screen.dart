@@ -95,6 +95,7 @@ class _DebugComponentsScreenState extends ConsumerState<DebugComponentsScreen> {
     );
 
     return ThreadPage(
+      section: JournalSection.settings,
       title: 'Components',
       trailing: kDebugMode
           ? CircleIconButton(

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="quotely_page">#171623</color>
+    <color name="launch_page_left">#FCF5EC</color>
+    <color name="launch_page_right">#958E9D</color>
+    <color name="launch_sun">#FFE9C7</color>
+</resources>

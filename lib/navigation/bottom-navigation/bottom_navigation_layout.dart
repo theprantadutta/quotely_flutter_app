@@ -6,13 +6,7 @@ import '../../components/thread/thread.dart';
 import '../../constants/responsive.dart';
 import 'bottom_destinations.dart';
 
-/// Tabs currently showing a full-screen Spotlight feed (Today = 0, Scenes
-/// in Watch mode = 1). On these the page's tinted or poster backdrop runs
-/// behind a see-through nav instead of stopping at a solid strip. Screens
-/// add or remove their index as they switch modes.
-final immersiveTabs = ValueNotifier<Set<int>>(const {0, 1});
-
-/// Tab shell: the current branch above a text-only bottom nav.
+/// Keep a single branch body across phone and tablet layouts.
 class BottomNavigationLayout extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
@@ -67,6 +61,13 @@ class BottomNavigationLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final wide = isTabletLandscape(context);
+    final index = navigationShell.currentIndex;
+    final nav = ThreadBottomNav(
+      currentIndex: index,
+      onTap: _onTap,
+      vertical: wide,
+    );
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
@@ -80,173 +81,142 @@ class BottomNavigationLayout extends StatelessWidget {
           SystemChannels.platform.invokeMethod('SystemNavigator.pop');
         }
       },
-      child: ValueListenableBuilder<Set<int>>(
-        valueListenable: immersiveTabs,
-        builder: (context, tabs, _) {
-          final immersive = tabs.contains(navigationShell.currentIndex);
-          return PageBackdrop(
-            child: Scaffold(
-              backgroundColor: Colors.transparent,
-              // The body (and its backdrop) extends under the nav; the
-              // screen pads its content by MediaQuery's bottom inset.
-              extendBody: immersive,
-              body: navigationShell,
-              bottomNavigationBar: ThreadBottomNav(
-                currentIndex: navigationShell.currentIndex,
-                onTap: _onTap,
-                transparent: immersive,
-              ),
-            ),
-          );
-        },
+      child: PageBackdrop(
+        section: kTabDestinations[index].section,
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: Row(
+            children: [
+              if (wide) nav,
+              Expanded(key: const ValueKey('branches'), child: navigationShell),
+            ],
+          ),
+          bottomNavigationBar: wide ? null : nav,
+        ),
       ),
     );
   }
 }
 
-/// Five plain text tabs over a hairline: the active one is ink with a small
-/// dot beneath it that slides between items. No pill, no elevation.
+/// A compact bottom bar or a side rail on tablets.
 class ThreadBottomNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
-  /// Over a Spotlight backdrop: no fill, a fainter hairline.
-  final bool transparent;
+  final bool vertical;
 
   const ThreadBottomNav({
     super.key,
     required this.currentIndex,
     required this.onTap,
-    this.transparent = false,
+
+    this.vertical = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final t = context.q;
-    final showIcons = isTablet(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        // The page backdrop shows through; only the hairline separates.
-        color: Colors.transparent,
-        border: Border(
-          top: BorderSide(
-            color: transparent ? t.ink.withValues(alpha: 0.1) : t.line,
-          ),
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
-          child: Center(
-            heightFactor: 1,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final slot = constraints.maxWidth / kTabDestinations.length;
-                  final height = showIcons ? 56.0 : 44.0;
-                  return SizedBox(
-                    height: height,
-                    child: Stack(
-                      children: [
-                        AnimatedPositioned(
-                          duration: context.reduceMotion
-                              ? Duration.zero
-                              : const Duration(milliseconds: 200),
-                          curve: Curves.easeOutCubic,
-                          left: slot * currentIndex + slot / 2 - 2,
-                          width: 4,
-                          height: 4,
-                          bottom: 2,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: t.ink,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                        ),
-                        Row(
-                          children: [
-                            for (var i = 0; i < kTabDestinations.length; i++)
-                              Expanded(
-                                child: _NavItem(
-                                  destination: kTabDestinations[i],
-                                  selected: i == currentIndex,
-                                  showIcon: showIcons,
-                                  onTap: () => onTap(i),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
+    final bg = t.surf;
+    final active = t.acc;
+    final muted = t.mute;
+    final duration = context.reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 205);
+    Widget item(int i) {
+      final d = kTabDestinations[i];
+      final selected = currentIndex == i;
+      final color = selected ? active : muted;
+      return Semantics(
+        button: true,
+        selected: selected,
+        label: '${d.label} tab',
+        excludeSemantics: true,
+        child: Tooltip(
+          message: d.tooltip,
+          child: Pressable(
+            onTap: () => onTap(i),
+            child: SizedBox(
+              height: vertical ? 60 : 64,
+              child: Flex(
+                direction: vertical ? Axis.horizontal : Axis.vertical,
+                mainAxisAlignment: vertical
+                    ? MainAxisAlignment.start
+                    : MainAxisAlignment.center,
+                children: [
+                  if (vertical) const SizedBox(width: 20),
+                  // Selection lifts the icon first. The label follows in colour.
+                  AnimatedScale(
+                    scale: selected ? 1.1 : 1,
+                    duration: duration,
+                    curve: Curves.easeOutBack,
+                    child: AnimatedContainer(
+                      duration: duration,
+                      width: vertical ? 30 : 40,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: selected ? t.accSoft : Colors.transparent,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Icon(d.icon, size: 20, color: color),
                     ),
-                  );
-                },
+                  ),
+                  SizedBox(width: vertical ? 10 : 0, height: 5),
+                  Flexible(
+                    child: AnimatedDefaultTextStyle(
+                      duration: duration,
+                      style: context.qt.label.copyWith(
+                        fontSize: vertical ? 15 : 12,
+                        color: color,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
+                      child: Text(
+                        d.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
         ),
+      );
+    }
+
+    final items = List.generate(kTabDestinations.length, item);
+    return AnimatedContainer(
+      duration: duration,
+      decoration: BoxDecoration(
+        color: bg,
+        border: vertical ? null : Border(top: BorderSide(color: t.line)),
       ),
-    );
-  }
-}
-
-class _NavItem extends StatelessWidget {
-  final TabDestination destination;
-  final bool selected;
-  final bool showIcon;
-  final VoidCallback onTap;
-
-  const _NavItem({
-    required this.destination,
-    required this.selected,
-    required this.showIcon,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.q;
-    final color = selected ? t.ink : t.mute;
-    return Tooltip(
-      message: destination.tooltip,
-      excludeFromSemantics: true,
-      child: Semantics(
-        selected: selected,
-        button: true,
-        label: '${destination.label} tab',
-        excludeSemantics: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (showIcon) ...[
-                  Icon(destination.icon, size: 20, color: color),
-                  const SizedBox(height: 2),
-                ],
-                AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 200),
-                  style: context.qt.label.copyWith(
-                    fontSize: 13.5,
-                    color: color,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                  ),
-                  child: Text(
-                    destination.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.fade,
-                    softWrap: false,
-                  ),
+      child: SafeArea(
+        top: vertical,
+        child: vertical
+            ? SizedBox(
+                width: 142,
+                child: Column(
+                  children: [
+                    const SizedBox(height: 32),
+                    Text(
+                      'Quotely',
+                      style: context.qt.titlePush.copyWith(color: t.ink),
+                    ),
+                    const Spacer(),
+                    ...items,
+                    const Spacer(),
+                  ],
                 ),
-              ],
-            ),
-          ),
-        ),
+              )
+            : Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  children: [for (final child in items) Expanded(child: child)],
+                ),
+              ),
       ),
     );
   }

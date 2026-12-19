@@ -72,7 +72,7 @@ class ComingSoonStrip extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 22, 16, 10),
+          padding: const EdgeInsets.fromLTRB(16, 22, 16, 10),
           child: Semantics(
             header: true,
             child: Text(
@@ -84,16 +84,18 @@ class ComingSoonStrip extends ConsumerWidget {
         SizedBox(
           // Eyebrow + poster + two name lines, with room for large text.
           height: 214,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: items.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 12),
-            itemBuilder: (context, i) => ComingSoonCard(
-              item: items[i],
-              eyebrow: countdownLabel(items[i].releaseDate, now),
-              onTap: () =>
-                  openComingSoon(context, items[i], openTitle: openTitle),
+          child: RowEdgeFade(
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: items.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (context, i) => ComingSoonCard(
+                item: items[i],
+                eyebrow: countdownLabel(items[i].releaseDate, now),
+                onTap: () =>
+                    openComingSoon(context, items[i], openTitle: openTitle),
+              ),
             ),
           ),
         ),

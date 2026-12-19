@@ -147,8 +147,11 @@ class _YouScreenState extends ConsumerState<YouScreen> {
     final screen = ref.watch(screenInterestsProvider);
     final nickname = ref.watch(nicknameProvider);
     final nf = NumberFormat.decimalPattern();
+    String count(int n, String noun) =>
+        '${nf.format(n)} $noun${n == 1 ? '' : 's'}';
 
     return ThreadPage(
+      section: JournalSection.settings,
       title: 'Settings',
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
@@ -157,7 +160,7 @@ class _YouScreenState extends ConsumerState<YouScreen> {
             StreakCard(
               streak: a.streak,
               summary:
-                  '${nf.format(a.quotes)} quotes, ${nf.format(a.scenes)} scenes and ${nf.format(a.facts)} facts read',
+                  '${count(a.quotes, 'quote')}, ${count(a.scenes, 'scene')} and ${count(a.facts, 'fact')} read',
               week: _week(a),
             )
           else

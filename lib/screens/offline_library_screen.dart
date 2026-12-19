@@ -132,6 +132,7 @@ class _OfflineLibraryScreenState extends State<OfflineLibraryScreen> {
     final allSaved = saved == OfflinePack.values.length;
 
     return ThreadPage(
+      section: JournalSection.saved,
       title: 'Offline library',
       bottom: PrimaryButton(
         label: _busy

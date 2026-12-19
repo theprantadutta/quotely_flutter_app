@@ -164,9 +164,9 @@ struct Palette {
   let isDark: Bool
   init(_ scheme: ColorScheme) { isDark = scheme == .dark }
 
-  var page: Color { isDark ? Color(hex: 0x15120F) : Color(hex: 0xF3EEE5) }
-  var ink: Color { isDark ? Color(hex: 0xEEE7DB) : Color(hex: 0x1D1915) }
-  var mute: Color { isDark ? Color(hex: 0x9B9184) : Color(hex: 0x6F665B) }
+  var page: Color { isDark ? Color(hex: 0x171623) : Color(hex: 0xFAF6F0) }
+  var ink: Color { isDark ? Color(hex: 0xFCF5EC) : Color(hex: 0x272034) }
+  var mute: Color { isDark ? Color(hex: 0xC4BCCF) : Color(hex: 0x655E70) }
 }
 
 /// The day's glow hue, light and dark, as ARGB.

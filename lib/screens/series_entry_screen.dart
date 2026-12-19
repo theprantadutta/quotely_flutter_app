@@ -118,6 +118,7 @@ class _SeriesEntryScreenState extends ConsumerState<SeriesEntryScreen> {
     if (entry != null) _onShown(series, entry);
 
     return ThreadPage(
+      section: JournalSection.saved,
       trailing: entry == null
           ? null
           : Builder(
@@ -295,8 +296,8 @@ class _Body extends ConsumerWidget {
         ),
         if (quotes.isNotEmpty) ...[
           Padding(
-            padding: const EdgeInsets.only(top: 28, bottom: 14),
-            child: TimeDivider(
+            padding: const EdgeInsets.fromLTRB(18, 28, 16, 2),
+            child: SectionOverline(
               entry.isLive ? 'This week’s quotes' : 'Their quotes',
             ),
           ),
@@ -380,9 +381,10 @@ class _DayQuote extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
+          color: t.surf,
+          borderRadius: BorderRadius.circular(19),
           border: Border.all(
-            color: today ? t.ink : t.line,
+            color: today ? t.acc : t.line,
             width: today ? 2 : 1,
           ),
         ),
@@ -391,7 +393,7 @@ class _DayQuote extends StatelessWidget {
           children: [
             Text(
               (today ? 'Today · $day' : day).toUpperCase(),
-              style: context.qt.overline.copyWith(color: today ? t.ink : null),
+              style: context.qt.overline.copyWith(color: today ? t.acc : null),
             ),
             const SizedBox(height: 8),
             MessageBubble(

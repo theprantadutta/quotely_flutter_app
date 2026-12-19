@@ -234,12 +234,12 @@ unreliable results". Then run `flutter build ios --config-only` once.
    widgets (Quote of the Day, From your saved, Scene of the Day), each in small
    and medium. Add **small** and **medium** of each. Quote of the Day checks
    (the full checklist for all three is in "Device test checklist" below):
-   - eyebrow "QUOTE OF THE DAY" in IBM Plex Mono, quote in Instrument Serif,
+   - eyebrow "QUOTE OF THE DAY" in IBM Plex Mono, quote in Newsreader,
      author below;
    - the poster shows blurred under a light wash (light mode) / dark wash (dark
      mode: Settings -> Developer -> Dark Appearance, or Features -> Toggle
-     Appearance in Simulator); with no poster, plain paper `#F3EEE5` /
-     night `#15120F`;
+     Appearance in Simulator); with no poster, plain paper `#FAF6F0` /
+     night `#171623`;
    - a long quote shrinks and then truncates with an ellipsis, never overflows;
    - tapping opens the app on **Today** both from a cold start (kill the app
      first) and when it is in the background.
@@ -348,8 +348,8 @@ of them for the empty-state checks). Do every row in **light** and **dark**
 
 | Check | Small | Medium | Lock Screen |
 | --- | --- | --- | --- |
-| **Quote of the Day**: eyebrow "QUOTE OF THE DAY" in IBM Plex Mono, today's quote in Instrument Serif, "— Author" | | | |
-| QOTD: today's poster blurred under the wash (light: paper wash; dark: night wash); with no poster, plain paper `#F3EEE5` / night `#15120F` | | | n/a |
+| **Quote of the Day**: eyebrow "QUOTE OF THE DAY" in IBM Plex Mono, today's quote in Newsreader, "— Author" | | | |
+| QOTD: today's poster blurred under the wash (light: paper wash; dark: night wash); with no poster, plain paper `#FAF6F0` / night `#171623` | | | n/a |
 | QOTD: a long quote shrinks, then truncates with an ellipsis; never overflows | | | |
 | QOTD: tap opens **Today** (cold start and from background) | | | |
 | **From your saved**: eyebrow "FROM YOUR SAVED", one of your saved quotes, "— Author" | | | |
@@ -417,9 +417,9 @@ too (Glance, verified with a release build).
 ### What they are
 
 - **Minimal quote** (`QuotelyMinimalWidget`, `MinimalQuoteWidget.swift`):
-  today's quote in Instrument Serif and "— author" under it, the pair centred
+  today's quote in Newsreader and "— author" under it, the pair centred
   vertically. No poster, no glow, no eyebrow. The background is the plain
-  page (paper `#F3EEE5` by day, night `#15120F` by night), set as the
+  page (paper `#FAF6F0` by day, night `#171623` by night), set as the
   container background, so iOS 17+ removes it in StandBy and iOS 18 in the
   tinted and clear Home Screen styles. iOS has no transparent Home Screen
   widgets otherwise, so there is no transparency setting on iOS (Android has
@@ -490,7 +490,7 @@ too (Glance, verified with a release build).
 
 | Check | Small | Medium | Large | Lock Screen |
 | --- | --- | --- | --- | --- |
-| **Minimal quote**: today's quote in Instrument Serif, "— Author" under it; no eyebrow, no poster, no glow | | | | |
+| **Minimal quote**: today's quote in Newsreader, "— Author" under it; no eyebrow, no poster, no glow | | | | |
 | Minimal: plain paper by day, night by night; switches with the system appearance without opening the app | | | | n/a |
 | Minimal: a short quote (about 5 words) fills the card; a long one (about 30 words) shrinks and never overflows or clips | | | | |
 | Minimal: iOS 18 Home Screen "Tinted" and "Clear" styles, and StandBy (iOS 17): the background goes and the text stays legible | | | | n/a |

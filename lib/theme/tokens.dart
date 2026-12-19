@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 /// The five user-selectable accents. The enum names are what's persisted,
 /// so they stay stable; the Spotlight palette gives them new colours
-/// ([QAccentLabel.label]). [violet] (Terracotta here) is the default.
+/// ([QAccentLabel.label]). [violet] (Poppy here) is the default.
 enum QAccent { violet, teal, coral, green, rose }
 
 extension QAccentLabel on QAccent {
   String get label => switch (this) {
-    QAccent.violet => 'Terracotta',
+    QAccent.violet => 'Poppy',
     QAccent.teal => 'Teal',
     QAccent.coral => 'Ink blue',
     QAccent.green => 'Olive',
@@ -23,14 +23,11 @@ class _AccentRoles {
   const _AccentRoles(this.acc, this.accSoft, this.accInk);
 }
 
-// OKLCH: light acc L0.52 C0.13, soft L0.90 C0.035, ink L0.40 C0.11;
-// dark acc L0.74 C0.12, soft L0.30 C0.05, ink L0.86 C0.07.
-// Hues: terracotta 38 (dark 50), teal 195, ink blue 255, olive 125, plum 330.
 const Map<QAccent, _AccentRoles> _light = {
   QAccent.violet: _AccentRoles(
-    Color(0xFFA5492B),
-    Color(0xFFF4D7CE),
-    Color(0xFF772D15),
+    Color(0xFFA33D39),
+    Color(0xFFFFE0D6),
+    Color(0xFF7D2527),
   ),
   QAccent.teal: _AccentRoles(
     Color(0xFF007A7C),
@@ -56,9 +53,9 @@ const Map<QAccent, _AccentRoles> _light = {
 
 const Map<QAccent, _AccentRoles> _dark = {
   QAccent.violet: _AccentRoles(
-    Color(0xFFE79363),
-    Color(0xFF43241B),
-    Color(0xFFFBC2B0),
+    Color(0xFFFFB39C),
+    Color(0xFF533135),
+    Color(0xFFFFE0D6),
   ),
   QAccent.teal: _AccentRoles(
     Color(0xFF25C2C2),
@@ -107,10 +104,10 @@ const List<(Color, Color)> _dayGlows = [
 /// notification accent (terracotta, the default accent).
 class QBrand {
   QBrand._();
-  static const paper = Color(0xFFF3EEE5);
-  static const ink = Color(0xFF1D1915);
-  static const night = Color(0xFF15120F);
-  static const accent = Color(0xFFA5492B);
+  static const paper = Color(0xFFFAF6F0);
+  static const ink = Color(0xFF272034);
+  static const night = Color(0xFF171623);
+  static const accent = Color(0xFFA33D39);
 }
 
 /// Every color the Thread design uses. Widgets read these through
@@ -163,14 +160,14 @@ class QuotelyTokens extends ThemeExtension<QuotelyTokens> {
     return QuotelyTokens(
       brightness: brightness,
       accent: accent,
-      bg: dark ? const Color(0xFF15120F) : const Color(0xFFF3EEE5),
-      surf: dark ? const Color(0xFF221E19) : const Color(0xFFFBF7F0),
-      ink: dark ? const Color(0xFFEEE7DB) : const Color(0xFF1D1915),
-      mute: dark ? const Color(0xFF9B9184) : const Color(0xFF6F665B),
-      line: dark ? const Color(0xFF2F2A23) : const Color(0xFFDCD3C4),
-      ph: dark ? const Color(0xFF2A241D) : const Color(0xFFE4DCCD),
-      onAcc: dark ? const Color(0xFF15120F) : const Color(0xFFFFFFFF),
-      scrim: const Color(0x8015120F),
+      bg: dark ? const Color(0xFF171623) : const Color(0xFFFAF6F0),
+      surf: dark ? const Color(0xFF252435) : const Color(0xFFFFFDF9),
+      ink: dark ? const Color(0xFFFCF5EC) : const Color(0xFF272034),
+      mute: dark ? const Color(0xFFC4BCCF) : const Color(0xFF655E70),
+      line: dark ? const Color(0xFF423E53) : const Color(0xFFE3DBD6),
+      ph: dark ? const Color(0xFF383448) : const Color(0xFFF0E8DE),
+      onAcc: dark ? const Color(0xFF171623) : const Color(0xFFFFFFFF),
+      scrim: const Color(0x80171623),
       knob: const Color(0xFFFFFFFF),
       acc: roles.acc,
       accSoft: roles.accSoft,
@@ -180,20 +177,22 @@ class QuotelyTokens extends ThemeExtension<QuotelyTokens> {
 
   /// Background tint for the full-screen feed on [day].
   Color tintFor(DateTime day) {
-    final i = DateTime(day.year, day.month, day.day)
-        .difference(DateTime(2026))
-        .inDays
-        .abs();
+    final i = DateTime(
+      day.year,
+      day.month,
+      day.day,
+    ).difference(DateTime(2026)).inDays.abs();
     final (light, dark) = _dayTints[i % _dayTints.length];
     return isDark ? dark : light;
   }
 
   /// Glow colour for the page backdrop on [day]; same hue as [tintFor].
   Color glowFor(DateTime day) {
-    final i = DateTime(day.year, day.month, day.day)
-        .difference(DateTime(2026))
-        .inDays
-        .abs();
+    final i = DateTime(
+      day.year,
+      day.month,
+      day.day,
+    ).difference(DateTime(2026)).inDays.abs();
     final (light, dark) = _dayGlows[i % _dayGlows.length];
     return isDark ? dark : light;
   }

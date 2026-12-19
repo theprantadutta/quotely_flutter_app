@@ -74,6 +74,7 @@ class _WidgetOnboardingScreenState extends State<WidgetOnboardingScreen> {
     final t = context.q;
     final steps = onboardingStepCount();
     return PageBackdrop(
+      section: JournalSection.settings,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
@@ -92,12 +93,9 @@ class _WidgetOnboardingScreenState extends State<WidgetOnboardingScreen> {
                           ),
                         ),
                       const SizedBox(height: 6),
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          'Put Quotely on your home screen',
-                          style: context.qt.titleScreen,
-                        ),
+                      SetupHeading(
+                        section: JournalSection.settings,
+                        title: 'Put Quotely on your home screen',
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -107,6 +105,7 @@ class _WidgetOnboardingScreenState extends State<WidgetOnboardingScreen> {
                       const SizedBox(height: 20),
                       AnimatedSwitcher(
                         duration: const Duration(milliseconds: 180),
+                        transitionBuilder: fadeSwap,
                         child: QuoteWidgetPreview(
                           key: ValueKey(_kind),
                           kind: _kind,

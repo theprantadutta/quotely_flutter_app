@@ -46,19 +46,24 @@ class LibrarySync {
   /// delete local rows.
   static const _pruneMinimum = 100;
 
+  /// The most rows the backend returns for "all rows". A list this long may
+  /// be cut off, so a row missing from it can still exist.
+  static const _serverRowLimit = 5000;
+
+  /// Whether [count] rows are the complete list, safe to delete against.
+  @visibleForTesting
+  static bool isComplete(int count) =>
+      count >= _pruneMinimum && count < _serverRowLimit;
+
   static bool _running = false;
   static bool get running => _running;
 
   /// Saved item counts per pack (null = never downloaded).
   static Future<Map<OfflinePack, int?>> packCounts() async {
     final prefs = await SharedPreferences.getInstance();
-    // Installs that downloaded before packs existed had one "everything" date.
-    final legacy = prefs.getString(lastSyncedKey) != null;
     return {
       for (final p in OfflinePack.values)
-        p:
-            prefs.getInt('$kOfflinePackCountPrefix${p.name}') ??
-            (legacy && p != OfflinePack.scenes ? 0 : null),
+        p: prefs.getInt('$kOfflinePackCountPrefix${p.name}'),
     };
   }
 
@@ -109,7 +114,10 @@ class LibrarySync {
       for (final pack in OfflinePack.values) {
         onPack?.call(pack, null);
         try {
-          onPack?.call(pack, await downloadPack(pack));
+          // Not inside the call: with no [onPack] its arguments are never
+          // evaluated, and the daily sync would download nothing.
+          final count = await downloadPack(pack);
+          onPack?.call(pack, count);
         } catch (e) {
           debugPrint('LibrarySync: ${pack.name} failed: $e');
           onPack?.call(pack, -1);
@@ -149,7 +157,7 @@ class LibrarySync {
     await DriftQuoteService.saveNewQuotesToDatabase(quotes);
     // A complete list: anything local the backend no longer has was removed
     // there (duplicates, content). Guarded against a truncated response.
-    if (quotes.length >= _pruneMinimum) {
+    if (isComplete(quotes.length)) {
       await DriftQuoteService.pruneMissing({for (final q in quotes) q.id});
     }
     // Tags ride along with quotes (they power the Topics chips offline).
@@ -184,7 +192,7 @@ class LibrarySync {
       json.decode(response.data),
     ).aiFacts;
     await DriftFactService.saveNewFactsToDatabase(facts);
-    if (facts.length >= _pruneMinimum) {
+    if (isComplete(facts.length)) {
       await DriftFactService.pruneMissing({for (final f in facts) f.id});
     }
     return facts.length;

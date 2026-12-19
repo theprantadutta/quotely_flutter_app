@@ -4,7 +4,6 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,7 +11,6 @@ import '../../components/ask_sheet.dart';
 import '../../components/home_screen/ios_update_banner.dart';
 import '../../components/notification_trim_sheet.dart';
 import '../../components/quote_widget_intro.dart';
-import '../../components/onboarding_card_slot.dart';
 import '../../components/thread/thread.dart';
 import '../../components/series/series_today_card.dart';
 import '../../components/settings_button.dart';
@@ -82,7 +80,7 @@ class _Spot {
 /// Today, Spotlight style: one line on screen at a time, full screen.
 /// "Today" holds the day's deliveries (quote of the day, scene, fact…)
 /// and ends on a short wrap-up; "For you" is the endless feed. Swipe up
-/// for the next; the rail on the right saves, shares and asks.
+/// for the next; the action strip below saves, shares and asks.
 class HomeScreen extends ConsumerStatefulWidget {
   static const kRouteName = Routes.today;
   const HomeScreen({super.key});
@@ -121,7 +119,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    FlutterNativeSplash.remove();
     _loadInitialQuotes();
     _loadFavoriteIds();
     _fetchScenes();
@@ -309,6 +306,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       final index = tab == _Tab.today ? _todayIndex : _feedIndex;
       if (index == 0 && tab == _Tab.forYou) {
         _refresh();
+      } else if (pager.hasClients && context.reduceMotion) {
+        pager.jumpToPage(0);
       } else if (pager.hasClients) {
         pager.animateToPage(
           0,
@@ -376,7 +375,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       _fetchScenes();
     });
 
-    final t = context.q;
     // Content first: hold the skeleton (at most FirstQuote.grace) until
     // it's settled what the first line is, so it doesn't move once shown.
     final openingPending =
@@ -395,73 +393,38 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ? (todayIndex < today.length ? today[todayIndex].message : null)
         : (feedIndex < feed.length ? feed[feedIndex] : null);
 
-    // The shell draws the nav over this screen (see immersiveTabs).
-    final navInset = MediaQuery.paddingOf(context).bottom;
-
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        SpotlightBackdrop(
-          tint: t.tintFor(DateTime.now()),
-          imageUrl: current?.scene?.posterUrl,
-        ),
-        // Full-bleed backdrop; the line, header and rail keep to the
-        // reading column on tablets.
-        ThreadColumn(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              SafeArea(
-                bottom: false,
-                child: Column(
-                  children: [
-                    _Header(tab: _tab, onTab: _setTab),
-                    if (_tab == _Tab.today && todayCount > 1)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(22, 2, 22, 0),
-                        child: SegmentedProgress(
-                          total: todayCount,
-                          done: todayIndex + 1,
-                        ),
-                      ),
-                    const IosUpdateBanner(),
-                    if (_tab == _Tab.today) const OnboardingCardSlot(),
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(bottom: navInset),
-                        child: IndexedStack(
-                          index: _tab.index,
-                          children: [
-                            _buildToday(today, qotdLoading),
-                            _buildFeed(feed),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Positioned(
-                right: 6,
-                bottom: 18 + navInset,
-                child: SpotlightRail(
-                  message: current,
-                  onAsk: _openAsk,
-                  eyebrow: _tab == _Tab.today && todayIndex < today.length
-                      ? today[todayIndex].eyebrow
-                      : null,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
+    return ReadingStage(
+      scenic: current == null ? today.isEmpty : current.scene == null,
+      poster: current?.scene?.posterUrl,
+      header: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _Header(tab: _tab, onTab: _setTab),
+          const IosUpdateBanner(),
+        ],
+      ),
+      pages: IndexedStack(
+        index: _tab.index,
+        children: [_buildToday(today, qotdLoading), _buildFeed(feed)],
+      ),
+      index: todayIndex,
+      count: _tab == _Tab.today ? todayCount : 0,
+      actions: SpotlightRail(
+        message: current,
+        // The Legends story and the wrap-up have their own actions.
+        onAsk: _tab == _Tab.today && today.isNotEmpty && current == null
+            ? null
+            : _openAsk,
+        eyebrow: _tab == _Tab.today && todayIndex < today.length
+            ? today[todayIndex].eyebrow
+            : null,
+      ),
     );
   }
 
   Widget _buildToday(List<_Spot> today, bool loading) {
     if (today.isEmpty && loading) {
-      return const SpotlightSkeleton();
+      return const StagePadding(lake: true, child: SpotlightSkeleton());
     }
     if (today.isNotEmpty && FirstRun.isContentFirst) {
       FirstContent.reportAfterFrame(
@@ -481,7 +444,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           final spot = today[i];
           final page = spot.page;
           if (page != null) {
-            return KeyedSubtree(key: ValueKey(spot.key), child: page);
+            return KeyedSubtree(
+              key: ValueKey(spot.key),
+              // A story shows without the action strip; a day quote is a
+              // SpotlightEntry and keeps its own room.
+              child: spot.message == null
+                  ? StagePadding(actions: false, child: page)
+                  : page,
+            );
           }
           return SpotlightEntry(
             key: ValueKey(spot.key),
@@ -489,10 +459,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             eyebrow: spot.eyebrow,
           );
         }
-        return _TodayEnd(
-          streak: _streak,
-          onForYou: () => _setTab(_Tab.forYou),
-          onFacts: () => context.go(Routes.facts),
+        return StagePadding(
+          actions: today.isEmpty,
+          child: _TodayEnd(
+            streak: _streak,
+            onForYou: () => _setTab(_Tab.forYou),
+            onFacts: () => context.go(Routes.facts),
+          ),
         );
       },
     );
@@ -502,29 +475,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final loading = isLoadingMore || !_initialLoadDone;
     if (feed.isEmpty) {
       if (hasError) {
-        return Center(
-          child: ErrorBubble(
-            message: 'Failed to get quotes.',
-            onRetry: () {
-              setState(() {
-                hasError = false;
-                hasMoreData = true;
-              });
-              _fetchQuotes();
-            },
+        return StagePadding(
+          child: Center(
+            child: ErrorBubble(
+              message: 'Failed to get quotes.',
+              onRetry: () {
+                setState(() {
+                  hasError = false;
+                  hasMoreData = true;
+                });
+                _fetchQuotes();
+              },
+            ),
           ),
         );
       }
       if (loading) {
-        return const SpotlightSkeleton();
+        return const StagePadding(lake: true, child: SpotlightSkeleton());
       }
-      return EmptyState(
-        pill: 'Nothing here yet',
-        message: 'Pull in more by changing your interests in You.',
-        action: SecondaryButton(
-          label: 'Try again',
-          expand: false,
-          onPressed: _refresh,
+      return StagePadding(
+        child: EmptyState(
+          pill: 'Nothing here yet',
+          message: 'Pull in more by changing your interests in Settings.',
+          action: SecondaryButton(
+            label: 'Try again',
+            expand: false,
+            onPressed: _refresh,
+          ),
         ),
       );
     }
@@ -543,7 +520,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           );
         }
         if (loading) {
-          return const SpotlightSkeleton();
+          return const StagePadding(lake: true, child: SpotlightSkeleton());
         }
         if (hasError) {
           return Center(
@@ -694,7 +671,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 }
 
-/// Text tabs "Today · For you" on the left, search and You on the right.
+/// Feed switcher "Today · For you" on the left, search and You on the right.
 class _Header extends StatelessWidget {
   final _Tab tab;
   final ValueChanged<_Tab> onTab;
@@ -703,43 +680,29 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.q;
-    Widget item(_Tab value, String label) {
-      final selected = value == tab;
-      return Semantics(
-        selected: selected,
-        button: true,
-        label: label,
-        excludeSemantics: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () {
-            HapticFeedback.selectionClick();
-            onTab(value);
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 180),
-              style: context.qt.titlePush.copyWith(
-                fontSize: 28,
-                color: selected ? t.ink : t.ink.withValues(alpha: 0.38),
-              ),
-              child: Text(label),
-            ),
-          ),
-        ),
-      );
-    }
-
     return Padding(
-      padding: const EdgeInsets.fromLTRB(22, 4, 10, 4),
+      padding: const EdgeInsets.fromLTRB(16, 10, 10, 8),
       child: Row(
         children: [
-          item(_Tab.today, 'Today'),
-          const SizedBox(width: 18),
-          item(_Tab.forYou, 'For you'),
-          const Spacer(),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              heightFactor: 1,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 246),
+                child: SegmentedPill<_Tab>(
+                  allowReselect: true,
+                  options: const [
+                    ChipOption(_Tab.today, 'Today'),
+                    ChipOption(_Tab.forYou, 'For you'),
+                  ],
+                  value: tab,
+                  onChanged: onTab,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
           CircleIconButton(
             icon: Icons.search_rounded,
             semanticLabel: 'Search',
@@ -766,56 +729,51 @@ class _TodayEnd extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.q;
     final qt = context.qt;
-    Widget link(String label, VoidCallback onTap) => Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(color: t.ink.withValues(alpha: 0.18)),
-            ),
-          ),
-          child: Row(
+    final wednesday = DateTime.now().weekday == DateTime.wednesday;
+    return Center(
+      child: SingleChildScrollView(
+        primary: false,
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        child: QCard(
+          padding: const EdgeInsets.fromLTRB(22, 26, 22, 22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Expanded(child: Text(label, style: qt.rowTitle)),
-              Icon(Icons.arrow_forward_rounded, size: 18, color: t.ink),
+              Image.asset(
+                JournalSection.today.artwork(context),
+                width: 148,
+                excludeFromSemantics: true,
+              ),
+              const SizedBox(height: 18),
+              Text(
+                'THAT’S TODAY',
+                style: qt.overline.copyWith(color: context.q.acc),
+              ),
+              const SizedBox(height: 10),
+              BalancedText(
+                streak >= 2
+                    ? '$streak days in a row. See you tomorrow.'
+                    : 'You’re all caught up. See you tomorrow.',
+                style: qt.titleScreen,
+              ),
+              const SizedBox(height: 24),
+              PrimaryButton(
+                label: 'Keep reading in For you',
+                icon: Icons.arrow_forward_rounded,
+                onPressed: onForYou,
+              ),
+              const SizedBox(height: 10),
+              SecondaryButton(
+                label: wednesday
+                    ? 'Play Weird fact Wednesday'
+                    : 'True or false?',
+                icon: Icons.lightbulb_outline_rounded,
+                onPressed: onFacts,
+              ),
             ],
           ),
         ),
-      ),
-    );
-
-    final wednesday = DateTime.now().weekday == DateTime.wednesday;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(26, 24, 76, 36),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('THAT’S TODAY', style: qt.overline.copyWith(color: t.ink)),
-          const SizedBox(height: 18),
-          Text(
-            streak >= 2
-                ? '$streak days in a row. See you tomorrow.'
-                : 'You’re all caught up. See you tomorrow.',
-            style: qt.quoteSpotlight.copyWith(
-              fontSize: qt.quoteSpotlight.fontSize! * 0.8,
-            ),
-          ),
-          const SizedBox(height: 36),
-          link('Keep reading in For you', onForYou),
-          link(
-            wednesday ? 'Weird fact Wednesday: play' : 'True or false? Play',
-            onFacts,
-          ),
-        ],
       ),
     );
   }

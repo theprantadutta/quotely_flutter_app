@@ -34,6 +34,7 @@ class QuoteCard extends ConsumerWidget {
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(22, 22, 14, 12),
           decoration: BoxDecoration(
+            color: t.surf,
             border: Border.all(color: t.line),
             borderRadius: BorderRadius.circular(20),
           ),
@@ -43,7 +44,7 @@ class QuoteCard extends ConsumerWidget {
               if (eyebrow != null) ...[
                 Text(
                   eyebrow!.toUpperCase(),
-                  style: context.qt.overline,
+                  style: context.qt.overline.copyWith(color: t.acc),
                 ),
                 const SizedBox(height: 14),
               ],

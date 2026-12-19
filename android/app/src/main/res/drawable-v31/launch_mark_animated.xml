@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ plays this while the app starts.
+     First: the book opens from its spine. Then the sun comes up between the
+     pages. Drives it: the launch. Ends: both settle with a slight overshoot,
+     as launch_mark, which LaunchScene.kt takes over. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:drawable="@drawable/launch_mark_closed">
+    <target android:name="left_fill">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="170" android:duration="90" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="left">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="scaleX" android:startOffset="170" android:duration="440" android:valueFrom="0.08" android:valueTo="1" android:valueType="floatType" android:interpolator="@interpolator/launch_settle" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="right_fill">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="170" android:duration="90" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="right">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="scaleX" android:startOffset="170" android:duration="440" android:valueFrom="0.08" android:valueTo="1" android:valueType="floatType" android:interpolator="@interpolator/launch_settle" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="spine">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="strokeAlpha" android:startOffset="370" android:duration="160" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="sun_fill">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="430" android:duration="60" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="sun">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="translateY" android:startOffset="430" android:duration="480" android:valueFrom="22" android:valueTo="0" android:valueType="floatType" android:interpolator="@interpolator/launch_settle" />
+                <objectAnimator android:propertyName="scaleX" android:startOffset="430" android:duration="480" android:valueFrom="0.7" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                <objectAnimator android:propertyName="scaleY" android:startOffset="430" android:duration="480" android:valueFrom="0.7" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

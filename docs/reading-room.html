@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quotely • Reading room</title>
+<style>
+@font-face{font-family:UI;src:url(../assets/fonts/Manrope-Medium.ttf)}
+@font-face{font-family:Heavy;src:url(../assets/fonts/Manrope-ExtraBold.ttf)}
+@font-face{font-family:Book;src:url(../assets/fonts/Newsreader-Medium.ttf)}
+@font-face{font-family:Mono;src:url(../assets/fonts/IBMPlexMono-Medium.ttf)}
+*{box-sizing:border-box}
+body{margin:0;font:14px UI;background:#e7e5e3;color:#272034;--paper:#faf6f0;--surface:#fffdf9;--sub:#655e70;--accent:#a33d39;--soft:#ffe0d6;--line:#e3dbd6;--ink:#272034}
+body.dark{background:#0b0b10;color:#fcf5ec;--ink:#fcf5ec;--paper:#171623;--sub:#c4bccf;--surface:#252435;--accent:#ffb39c;--soft:#533135;--line:#423e53}
+button{color:inherit;font:inherit;cursor:pointer;background:none;border:0;padding:0}
+button:hover{opacity:.76}
+header,.row,header div,nav,.filters,main,.pair,.actions,footer{display:flex;align-items:center}
+header{padding:16px 4%;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header b{font:30px Book}header div{gap:5px;flex-wrap:wrap}
+header span{margin-left:15px;color:var(--sub)}
+header button,footer button{padding:9px 13px;border-radius:20px;font-size:13px}
+header button.active,footer button.active{background:var(--ink);color:var(--paper)}
+main{justify-content:center;gap:2vw;flex-wrap:wrap}
+footer{justify-content:center;gap:8px;margin:14px 0;flex-wrap:wrap}
+article{height:800px;width:370px;display:flex;position:relative;flex-direction:column;overflow:hidden;border-radius:32px;background:linear-gradient(140deg,color-mix(in srgb,var(--wash) 19%,var(--paper)),var(--paper) 50%,color-mix(in srgb,var(--wash) 8%,var(--paper)));box-shadow:0 10px 25px #16101A15;border:1px solid #8882}
+article>*{flex-shrink:0}
+article>section:has(.directory){min-height:0;flex:1;overflow:auto;scrollbar-width:none}
+.story+.dots{margin-top:auto}.story+.dots+nav{margin-top:0}
+.story .who h2{padding:0;border:0;margin:10px 0}
+.poster{background:radial-gradient(circle at 65% 36%,#ffe9b3 0 12%,transparent 13%),linear-gradient(155deg,transparent 60%,#211b37 61%),linear-gradient(#574170,#ff996c);color:white;width:82px;height:118px;transform:rotate(-4deg);border-radius:9px;font:12px Book;display:grid;align-items:end;padding:7px;box-shadow:0 6px 13px #15131e35;margin-bottom:24px}
+.tablet .lake{height:225px}
+.wide .lake{height:155px}
+.tablet .game,.wide .game{max-width:620px;margin-inline:auto}
+.wide .head,.tablet .head{padding-inline:8%}
+.tablet .head .pair,.wide .head .pair{max-width:246px;margin-right:auto}
+.wide .fill,.tablet .fill{max-width:650px;margin-inline:auto}
+article>section:has(.directory) .person{margin:7px 0}
+.tablet article>section:has(.directory) .person,.wide article>section:has(.directory) .person{display:flex}
+section{margin:0 16px}
+.row{gap:11px}svg{width:21px;height:21px;flex-shrink:0}
+.push{margin-left:auto}
+h1{font:31px/1.2 Heavy;letter-spacing:-1.4px;margin:0 0 4px}
+h2{font:26px/1.16 Book;margin:0 0 10px}
+small{font:13px/1.4 UI;color:var(--sub);display:block}
+strong,b{font:15px Heavy}
+.head{padding:25px 19px 15px;min-height:98px}
+.head img{width:80px;max-height:65px}
+.pair{background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:4px;height:48px;flex:1;justify-content:space-between}
+.pair div{flex:1;text-align:center;padding:10px 0;color:var(--sub)}
+.pair div:first-child{background:var(--soft);border-radius:25px;color:var(--ink);font:14px Heavy}
+nav,.actions{justify-content:space-evenly;background:var(--surface);border-top:1px solid var(--line);height:76px;margin-top:auto}
+nav button,.actions div{display:flex;align-items:center;flex-direction:column;font-size:12px;gap:4px;width:20%;color:var(--sub)}
+nav button.current{color:var(--accent);font:12px Heavy}
+nav svg{width:40px;height:28px;padding:4px;border-radius:30px}
+.current svg{background:var(--soft)}
+.actions{height:67px;border:0;background:var(--paper);margin:0}
+.actions svg{color:var(--ink);width:23px;height:23px}
+.fill{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:0 24px}
+.label{font:11px/1.35 Mono;letter-spacing:1.3px;text-transform:uppercase;color:var(--accent)}
+blockquote{font:37px/1.14 Book;letter-spacing:-.5px;margin:21px auto 0;max-width:580px;text-wrap:balance}
+hr{border:0;background:var(--accent);height:2px;width:30px;margin:20px auto 16px}
+.lake{width:100%;height:185px;object-fit:cover}
+.today{background:linear-gradient(color-mix(in srgb,var(--accent) 13%,var(--paper)),var(--paper) 44%)}
+.dots{text-align:center;color:var(--line);font:24px/20px Heavy;background:var(--paper);letter-spacing:6px}
+.dots b{color:var(--accent);font:24px/20px Heavy}
+.panel,.person,.filters div,.cta,.field{background:var(--surface);border-radius:21px;padding:18px}
+.panel,.field{border:1px solid var(--line)}
+.cta{text-align:center;color:var(--surface);background:var(--accent);font:15px Heavy;padding:15px 8px;border-radius:42px;flex:1}
+.story{margin:auto 16px;padding:22px;text-align:left;align-items:stretch}
+.story .row{margin:14px 0;align-items:start}
+.story .row .label{min-width:48px;line-height:1.9}
+.story .cta{margin-top:20px}
+.story h2{font-size:22px;line-height:1.26;margin:20px 0;border-bottom:1px solid var(--line);padding-bottom:16px}
+.pic{padding:25px 18px;border-radius:14px;background:var(--soft);font:26px Book}
+.story .who{align-items:center;margin-top:20px}
+.field{margin:13px 0;display:flex;align-items:center;gap:8px;padding:13px 16px;border-radius:30px;color:var(--sub)}
+.person{margin:9px 0;padding:12px 14px}
+.person span{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;font:17px Book;flex:none}
+.person small{margin-top:4px;max-height:37px;overflow:hidden}
+.person em{margin-left:auto;color:var(--accent);font:11px UI;white-space:nowrap}
+.filters{gap:6px;overflow:hidden;margin:10px 0;color:var(--sub)}
+.filters div{padding:9px 14px;white-space:nowrap}
+.filters div:first-child{background:var(--ink);color:var(--paper)}
+.game{margin:10px 22px 15px;flex:1;display:flex;flex-direction:column}
+.question{flex:1;margin:15px 0;display:flex;flex-direction:column;padding:20px;background:linear-gradient(135deg,var(--surface),color-mix(in srgb,var(--surface) 88%,#697fdb))}
+.question h2{margin:auto;text-align:center}
+.progress{display:flex;gap:3px}.progress i{height:3px;background:var(--line);flex:1}
+.frame{position:relative}
+article{transform-origin:top left;position:absolute}
+.tablet article{width:760px;height:975px}
+.tablet .directory,.wide .directory{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+.tablet section,.wide section,.tablet .story,.wide .story{width:min(90%,640px);margin-inline:auto}
+.wide article{width:1030px;height:740px;padding-left:145px}
+.wide nav{position:absolute;inset:0 auto 0 0;width:145px;height:100%;flex-direction:column;justify-content:center;gap:32px}
+.wide nav:before{content:'Quotely';font:24px Heavy;position:absolute;top:32px}
+.wide nav button{width:120px;flex-direction:row;font-size:15px}
+@media(max-width:800px){header,header div{justify-content:center}main{gap:12px}}
+</style>
+<header><div><b>Quotely</b><span>Design study · sample content</span></div><div id="options"></div></header>
+<main></main><footer></footer>
+<script>
+const paths={
+ Today:'M3 11 12 3l9 8v9h-6v-6H9v6H3Z',
+ Scenes:'M3 9h18v11H3zM3 9 2 5l18-3 1 4zM7 5l3 3m4-4 3 3',
+ Saved:'M5 3h14v18l-7-5-7 5z',People:'M16 21v-2a7 6 0 0 0-14 0v2M9 3a4 4 0 1 0 .01 0M16 4q6 3 0 7m2 3q4 1 4 6',
+ Facts:'M9 17C9 14 5 13 5 9a7 7 0 1 1 14 0c0 4-4 5-4 8ZM10 21h4',
+ Save:'M12 21 3 12C-2 5 7 0 12 7 17 0 26 5 21 12Z',
+ Share:'M12 15V2m-5 5 5-5 5 5M5 10H3v11h18V10h-2',
+ Ask:'M10 4Q11 13 19 13 11 14 10 22 9 14 1 13 9 12 10 4ZM19 1v6m-3-3h6',
+ More:'M4 12h.2m7.7 0h.2m7.7 0h.2',Search:'M10 3a7 7 0 1 0 .01 0M15 15l6 6',
+ Light:'M12 7a5 5 0 1 0 .01 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',
+ Dark:'M21 15A10 10 0 0 1 9 3 10 10 0 1 0 21 15Z',
+ Phone:'M6 2h12v20H6zM11 19h2',Tablet:'M2 4h20v16H2zM5 11v2',
+ Next:'M9 5l7 7-7 7',Previous:'M15 5l-7 7 7 7',Focus:'M3 10V3h7m4 0h7v7M3 14v7h7m4 0h7v-7'}
+const icon=(key,fill=false)=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="${key==='More'?3.6:1.8}" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[key]}"/></svg>`
+
+paths.Settings='M12 4a8 8 0 1 0 .01 0 M12 9a3 3 0 1 0 .01 0 M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5'
+const names=['Today','Legends','Scenes','Saved','People','Facts']
+const tabs=['Today','Scenes','Saved','People','Facts']
+const params=new URLSearchParams(location.search)
+let dark=params.has('dark'),mode=Number(params.get('mode')||(innerWidth<800?1:0)),screen=Number(params.get('page')||0)
+const imagePath=k=>'../assets/brand/app/'+k+'-'+(dark?'night':'day')+'.png'
+const pair=(a,b)=>'<div class="pair"><div>'+a+'</div><div>'+b+'</div></div>'
+const actions='<div class="actions">'+['Save','Share','Ask','More'].map(k=>'<div>'+icon(k)+k+'</div>').join('')+'</div>'
+function page(i){
+ const title=names[i],active=i===1?'Today':title
+ const nav='<nav>'+tabs.map(n=>'<button onclick="pick('+names.indexOf(n)+')" class="'+(active===n?'current':'')+'">'+icon(n)+n+'</button>').join('')+'</nav>'
+ const top='<div class="head row">'+(i<2?pair('Today','For you')+icon('Search'):'<div><h1>'+title+'</h1><small>'+['','','','Your personal library','Find voices to follow','0 of 10 today · 0 right so far'][i]+'</small></div><div class="push"></div>'+(i===3?'':'<img src="'+imagePath(title.toLowerCase())+'">')+(i===2?icon('Search'):'') )+icon('Settings')+'</div>'
+ let content=''
+ if(i===0)content='<div class="fill"><div class="label">Quote of the day</div><blockquote>Composers combine notes, that’s all.</blockquote><hr><b>Igor Stravinsky</b><small>Music</small></div><img class="lake" src="'+imagePath('lake')+'"><div class="dots"><b>━</b>•••••</div>'+actions
+ if(i===1)content='<div class="panel story"><div class="label">✧ &nbsp; Unsung Legends</div><div class="row who"><div class="pic">VG</div><div><h2>Vincent van Gogh</h2><small>PAINTING · 1853 – 1890</small></div></div><h2>He sold one painting in his lifetime. Now his work fills museums.</h2><div class="row"><div class="label">Then</div>Sold one painting in his lifetime</div><div class="row"><div class="label">Now</div>Among the most valued artists in history</div><div class="cta">→ &nbsp; Read their story</div></div><div class="dots">•••<b>━</b>••</div>'
+ if(i===2)content='<section class="row">'+pair('Watch','Browse')+'<div class="panel" style="padding:12px 16px">All ⌄</div></section><div class="fill"><div class="poster">The Lighthouse Keeper</div><div class="label">Scene of the day</div><blockquote>Every great story starts with a choice.</blockquote><hr><b>Elena</b><small>The Lighthouse Keeper · Movie</small></div>'+actions
+ if(i===3)content='<section class="panel" style="text-align:center;padding:32px 22px;margin-top:22px"><img width="172" src="'+imagePath('saved')+'"><h2 style="margin-top:18px">Nothing saved yet</h2><small>Tap the heart on a quote, scene or fact to keep it here.</small><div class="cta" style="margin:24px 0 18px">→ &nbsp; Discover quotes</div>✧ &nbsp; Or ask for a line to keep</section>'
+ if(i===4)content='<section>'+pair('Authors','Characters 60')+'<div class="field">'+icon('Search')+' Search people</div><div class="label">All</div><div class="directory">'+[['GM','Golda Meir','Israeli politician and teacher'],['RM','Rainer Maria Rilke','Austrian poet and novelist'],['SW','Simone Weil','French philosopher'],['JM','John Muir','Naturalist, author and environmental advocate'],['AD','Alexandre Dumas','French novelist'],['MA','Maya Angelou','American poet and memoirist']].map(([a,b,c],j)=>'<div class="row person"><span style="background:'+['#cf723b42','#8081e648','#429d8944','#d56c9542'][j%4]+'">'+a+'</span><div style="flex:1"><div class="row"><b>'+b+'</b><em>12 quotes</em></div><small>'+c+'</small></div></div>').join('')+'</div></section>'
+ if(i===5)content='<section>'+pair('Play','Browse')+'<div class="filters"><div>All</div><div>Music</div><div>Economics</div><div>Plants</div></div></section><section class="game"><div class="progress">'+'<i></i>'.repeat(10)+'</div><div class="panel question"><div class="row"><div class="label">Plants</div><b class="push">True or false?</b></div><h2>Some bamboo species can grow over three feet in a single day.</h2></div><div class="row"><div class="cta">False</div><div class="cta">True</div></div></section>'
+ return '<div class="frame"><article class="'+(i===0?'today':'')+'" style="--wash:'+['#e58256','#e58256','#9967cd','#e39a3d','#379e89','#697fdb'][i]+'">'+top+content+nav+'</article></div>'
+}
+function pick(i){screen=i;render()}
+function render(){
+ const sizes=['Compare','Phone','Portrait tablet','Landscape tablet']
+ document.body.className=(dark?'dark ':'')+['','','tablet','wide'][mode]
+ document.querySelector('#options').innerHTML=sizes.map((s,i)=>'<button onclick="mode='+i+';render()" class="'+(mode===i?'active':'')+'">'+s+'</button>').join('')+'<button onclick="dark=!dark;render()">'+(dark?'☀ Light':'☾ Dark')+'</button>'
+ document.querySelector('footer').innerHTML=names.map((n,i)=>'<button class="'+(i===screen?'active':'')+'" onclick="pick('+i+')">'+n+'</button>').join('')
+ document.querySelector('main').innerHTML=(mode?[screen]:[0,1,2].map(j=>(screen+j)%6)).map(page).join('')
+ for(const f of document.querySelectorAll('.frame')){
+   const a=f.firstChild,k=Math.min((innerHeight-150)/a.offsetHeight,(innerWidth*(mode||innerWidth<800?.95:.30))/a.offsetWidth,1)
+   a.style.transform='scale('+k+')';f.style.width=k*a.offsetWidth+'px';f.style.height=k*a.offsetHeight+'px'
+ }
+}
+onresize=render
+render()
+</script></html>

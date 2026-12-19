@@ -260,6 +260,7 @@ class _SettingsNotificationState extends State<SettingsNotificationScreen> {
         ? 'Quiet hours ${formatMinutes(context, _quietStart)} – ${formatMinutes(context, _quietEnd)}'
         : 'Quiet hours off';
     return ThreadPage(
+      section: JournalSection.reminders,
       title: 'Notifications',
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),

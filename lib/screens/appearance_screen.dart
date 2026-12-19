@@ -18,7 +18,7 @@ class AppearanceScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Theme, accent, text size, reading font and layout go back to their defaults.',
+              'Theme, accent, text size, reading font, layout and background go back to their defaults.',
               style: sheet.qt.body,
             ),
             const SizedBox(height: 18),
@@ -69,26 +69,38 @@ class AppearanceScreen extends ConsumerWidget {
     );
 
     return ThreadPage(
+      section: JournalSection.settings,
       title: 'Appearance',
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           // Live preview: restyles instantly with accent, font and size.
-          QCard(
-            radius: 28,
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
+          ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: Stack(
               children: [
-                const QAvatar(name: 'Benjamin Franklin', size: 30),
-                const SizedBox(width: 10),
-                Flexible(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 6, 8, 6),
-                    child: Text(
-                      'Well done is better than well said.',
-                      style: context.qt.quoteBody,
-                    ),
+                Positioned.fill(
+                  child: s.backdrop == BackdropStyle.alpine
+                      ? const AlpineSky(vivid: true, lake: 136)
+                      : const PageBackdrop(),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 24, 22, 144),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Well done is better than well said.',
+                        textAlign: TextAlign.center,
+                        style: context.qt.quoteHero,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Benjamin Franklin',
+                        textAlign: TextAlign.center,
+                        style: context.qt.rowTitle,
+                      ),
+                    ],
                   ),
                 ),
               ],

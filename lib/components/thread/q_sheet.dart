@@ -1,9 +1,12 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
 
-/// Opens a bottom sheet: paper `bg`, 24 top radius, drag handle, `scrim`
-/// barrier. Keyboard-aware and capped at 90% of the screen.
+/// Opens a bottom sheet: raised surface, 28 top radius, drag handle, `scrim`
+/// barrier. Capped at 90% of the screen, and never taller than the space
+/// between the status bar and the keyboard.
 Future<T?> showQSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -14,21 +17,37 @@ Future<T?> showQSheet<T>(
     context: context,
     useRootNavigator: useRootNavigator,
     isScrollControlled: true,
-    backgroundColor: t.bg,
+    backgroundColor: t.surf,
+    sheetAnimationStyle: context.reduceMotion
+        ? AnimationStyle.noAnimation
+        : const AnimationStyle(
+            duration: Duration(milliseconds: 275),
+            reverseDuration: Duration(milliseconds: 195),
+          ),
     barrierColor: t.scrim,
     constraints: const BoxConstraints(maxWidth: 560),
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
-    builder: (context) => Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+    builder: (context) {
+      final screen = MediaQuery.sizeOf(context).height;
+      final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+      // The route strips the top padding, so ask the view for it.
+      final view = View.of(context);
+      final statusBar = view.viewPadding.top / view.devicePixelRatio;
+      return Padding(
+        padding: EdgeInsets.only(bottom: keyboard),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: max(
+              0,
+              min(screen * 0.9, screen - keyboard - statusBar - 12),
+            ),
+          ),
+          child: builder(context),
         ),
-        child: builder(context),
-      ),
-    ),
+      );
+    },
   );
 }
 
@@ -38,11 +57,15 @@ class QSheetFrame extends StatelessWidget {
   final Widget child;
   final bool scrollable;
 
+  /// Stays in view under the scrolling content: the sheet's buttons.
+  final Widget? footer;
+
   const QSheetFrame({
     super.key,
     this.title,
     required this.child,
     this.scrollable = true,
+    this.footer,
   });
 
   @override
@@ -84,6 +107,11 @@ class QSheetFrame extends StatelessWidget {
             Flexible(
               child: scrollable ? SingleChildScrollView(child: body) : body,
             ),
+            if (footer case final footer?)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+                child: footer,
+              ),
           ],
         ),
       ),

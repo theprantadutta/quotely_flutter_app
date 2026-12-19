@@ -1,5 +1,7 @@
 # iOS work for the next Mac session
 
+**19 December 2026** · Start with the [second redesign and native launch checklist](ios-mac-session/alpine.md). Earlier release notes follow.
+
 Start here. Version 3.3.0 (26) was built and tested on Android from Windows,
 where iOS cannot be built. Everything below needs a Mac with **Xcode 26.2 or
 newer** and a human for the Apple Developer portal steps. The details are in

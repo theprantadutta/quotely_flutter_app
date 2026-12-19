@@ -17,10 +17,11 @@ enum ThreadLayout { thread, cards }
 /// Appearance → Background. Poster: the day's scene poster, blurred and
 /// washed into the page colour (the Scenes look, everywhere). Glow: soft
 /// gradients of the day's hue. Plain: the page colour alone.
-enum BackdropStyle { poster, glow, plain }
+enum BackdropStyle { alpine, poster, glow, plain }
 
 extension BackdropStyleLabel on BackdropStyle {
   String get label => switch (this) {
+    BackdropStyle.alpine => 'Alpine',
     BackdropStyle.poster => 'Poster',
     BackdropStyle.glow => 'Glow',
     BackdropStyle.plain => 'Plain',
@@ -38,7 +39,7 @@ class AppearanceSettings {
   final ReadingFont readingFont;
   final ThreadLayout layout;
 
-  /// What sits behind every screen. Poster by default.
+  /// What sits behind every screen. Alpine by default.
   final BackdropStyle backdrop;
 
   const AppearanceSettings({
@@ -47,7 +48,7 @@ class AppearanceSettings {
     this.quoteScale = 1.0,
     this.readingFont = ReadingFont.serif,
     this.layout = ThreadLayout.thread,
-    this.backdrop = BackdropStyle.poster,
+    this.backdrop = BackdropStyle.alpine,
   });
 
   AppearanceSettings copyWith({
@@ -99,7 +100,7 @@ class AppearanceSettings {
         kAppearanceBackdropKey,
         prefs.getBool(kAppearanceGlowKey) == false
             ? BackdropStyle.plain
-            : BackdropStyle.poster,
+            : BackdropStyle.alpine,
       ),
     );
   }

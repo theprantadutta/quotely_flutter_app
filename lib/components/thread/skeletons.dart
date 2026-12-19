@@ -24,7 +24,17 @@ class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1500),
-  )..repeat();
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (context.reduceMotion) {
+      _c.stop();
+    } else if (!_c.isAnimating) {
+      _c.repeat();
+    }
+  }
 
   @override
   void dispose() {
@@ -143,27 +153,6 @@ class _Lines extends StatelessWidget {
   }
 }
 
-/// Who said it: small avatar, name and a detail line.
-class _Byline extends StatelessWidget {
-  const _Byline();
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      const SkeletonCircle(size: 34),
-      const SizedBox(width: 12),
-      const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SkeletonBox(width: 120, height: 13, radius: 5),
-          SizedBox(height: 7),
-          SkeletonBox(width: 170, height: 11, radius: 5),
-        ],
-      ),
-    ],
-  );
-}
-
 /// One full-screen Spotlight entry (Today, For you, Scenes): the overline,
 /// three large lines, then who said it. Same padding as [SpotlightEntry].
 class SpotlightSkeleton extends StatelessWidget {
@@ -171,19 +160,25 @@ class SpotlightSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Shimmer(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(26, 24, 76, 36),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SkeletonBox(width: 130, height: 10, radius: 4),
-            SizedBox(height: 24),
-            _Lines(count: 3, lineHeight: 36, gap: 12),
-            SizedBox(height: 30),
-            _Byline(),
-          ],
+    return const Center(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: SizedBox(
+          width: 294,
+          child: Shimmer(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SkeletonBox(width: 124, height: 10, radius: 5),
+                SizedBox(height: 23),
+                SkeletonBox(width: 284, height: 34, radius: 10),
+                SizedBox(height: 10),
+                SkeletonBox(width: 222, height: 34, radius: 10),
+                SizedBox(height: 28),
+                SkeletonBox(width: 110, height: 15, radius: 6),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -372,31 +367,50 @@ class DetailSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The BigNameHeader shape: picture top right, the name large under it.
-    final header = Stack(
-      children: [
-        Align(
-          alignment: Alignment.topRight,
-          child: SkeletonBox(
-            width: 160,
-            height: poster ? 240 : 200,
-            radius: 18,
-          ),
-        ),
-        Padding(
-          padding: EdgeInsets.only(top: poster ? 150 : 120),
-          child: const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SkeletonBox(width: 260, height: 64, radius: 10),
-              SizedBox(height: 14),
-              SkeletonBox(width: 180, height: 10, radius: 4),
-              SizedBox(height: 20),
-              SkeletonBox(width: 96, height: 40, radius: 20),
-            ],
-          ),
-        ),
-      ],
+    // The BigNameHeader shape: picture on the left, the name beside it, and
+    // Follow on its own row.
+    final header = LayoutBuilder(
+      builder: (context, box) {
+        final w = (box.maxWidth * .30).clamp(88.0, 152.0);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                SkeletonBox(
+                  width: w,
+                  height: w / (poster ? 2 / 3 : 4 / 5),
+                  radius: 18,
+                ),
+                const SizedBox(width: 18),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      FractionallySizedBox(
+                        widthFactor: .9,
+                        child: SkeletonBox(height: 32, radius: 8),
+                      ),
+                      SizedBox(height: 8),
+                      FractionallySizedBox(
+                        widthFactor: .6,
+                        child: SkeletonBox(height: 32, radius: 8),
+                      ),
+                      SizedBox(height: 16),
+                      FractionallySizedBox(
+                        widthFactor: .7,
+                        child: SkeletonBox(height: 10, radius: 4),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            const SkeletonBox(width: 96, height: 40, radius: 20),
+          ],
+        );
+      },
     );
     // Taller than a short viewport (a phone with the keyboard still up as
     // the page opens): scroll-clip rather than overflow.

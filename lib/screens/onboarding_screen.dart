@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -44,10 +43,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   void initState() {
     super.initState();
-    FlutterNativeSplash.remove();
     // Gently show the other pages until the user takes over.
     _auto = Timer.periodic(const Duration(seconds: 6), (_) {
-      if (_touched || !_pages.hasClients) return;
+      if (_touched || !_pages.hasClients || context.reduceMotion) return;
       final next = (_page + 1) % _copy.length;
       _pages.animateToPage(
         next,
@@ -77,6 +75,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final t = context.q;
     final copy = _copy[_page];
     return PageBackdrop(
+      section: JournalSection.today,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
@@ -110,7 +109,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 250),
+                        duration: context.reduceMotion
+                            ? Duration.zero
+                            : const Duration(milliseconds: 250),
+                        transitionBuilder: fadeSwap,
                         child: Column(
                           key: ValueKey(_page),
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,7 +140,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             for (var i = 0; i < _copy.length; i++) ...[
                               if (i > 0) const SizedBox(width: 6),
                               AnimatedContainer(
-                                duration: const Duration(milliseconds: 220),
+                                duration: context.reduceMotion
+                                    ? Duration.zero
+                                    : const Duration(milliseconds: 220),
                                 width: i == _page ? 22 : 6,
                                 height: 6,
                                 decoration: BoxDecoration(
@@ -301,6 +305,20 @@ class _MiniThread extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (MediaQuery.sizeOf(context).height >= 720 &&
+                  MediaQuery.textScalerOf(context).scale(14) < 18)
+                Center(
+                  child: Image.asset(
+                    [
+                      JournalSection.detail,
+                      JournalSection.scenes,
+                      JournalSection.reminders,
+                    ][page].artwork(context),
+                    width: 100,
+                    height: 75,
+                    excludeFromSemantics: true,
+                  ),
+                ),
               for (var i = 0; i < items.length; i++)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),

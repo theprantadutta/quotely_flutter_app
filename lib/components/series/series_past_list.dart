@@ -166,7 +166,8 @@ class SeriesPastRow extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            color: t.surf,
+            borderRadius: BorderRadius.circular(19),
             border: Border.all(color: t.line),
           ),
           child: Row(

@@ -27,7 +27,6 @@ import '../screens/you_screen.dart';
 import '../constants/series.dart';
 import '../services/first_run.dart';
 import '../services/first_run_cards.dart';
-import '../services/starter_path.dart';
 import 'bottom-navigation/bottom_navigation_layout.dart';
 import 'routes.dart';
 import 'screen_tracking.dart';
@@ -110,12 +109,11 @@ class AppNavigation {
 
       StatefulShellRoute.indexedStack(
         redirect: (context, state) async {
-          // Listening before any tab logs its screen view.
-          await StarterPath.instance.start();
           final preferences = await SharedPreferences.getInstance();
           // New installs go straight to Today (content first); installs
           // that met the onboarding pages keep them. See FirstRun.
           final target = await FirstRun.redirect(preferences);
+          // Counts the install day for `day0_actions`; it shows nothing.
           await FirstRunCards.instance.start();
           return target;
         },

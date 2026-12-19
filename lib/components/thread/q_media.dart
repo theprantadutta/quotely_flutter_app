@@ -175,14 +175,36 @@ class StreakCard extends StatelessWidget {
     return Semantics(
       label: '$title. $summary',
       excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(4, 8, 4, 18),
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [t.accSoft, t.surf],
+          ),
+          borderRadius: BorderRadius.circular(24),
+        ),
+        padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: context.qt.titleScreen.copyWith(fontSize: 40)),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: context.qt.titleScreen.copyWith(fontSize: 25),
+                  ),
+                ),
+                Icon(
+                  Icons.local_fire_department_rounded,
+                  size: 32,
+                  color: t.acc,
+                ),
+              ],
+            ),
             const SizedBox(height: 6),
-            Text(summary.toUpperCase(), style: context.qt.overline),
+            Text(summary, style: context.qt.meta),
             const SizedBox(height: 22),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,

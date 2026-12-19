@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../theme/app_theme.dart';
 import 'q_controls.dart';
+import 'q_layout.dart';
 
 /// Quiet separator label ("8:00 AM · QUOTE OF THE DAY"), mono and uppercase.
 class TimeDivider extends StatelessWidget {
@@ -146,7 +147,13 @@ class SectionOverline extends StatelessWidget {
         header: true,
         child: Row(
           children: [
-            Text(text.toUpperCase(), style: context.qt.overline),
+            // Wraps at the largest text sizes.
+            Flexible(
+              child: Text(
+                text.toUpperCase(),
+                style: context.qt.overline.copyWith(color: context.q.acc),
+              ),
+            ),
             if (trailing != null) ...[const SizedBox(width: 8), trailing!],
           ],
         ),
@@ -162,8 +169,7 @@ class ChipOption<T> {
   const ChipOption(this.value, this.label);
 }
 
-/// Horizontally scrolling text tabs: the selected one is ink and medium,
-/// the rest muted. No backgrounds (Folio's "text tabs replace chips").
+/// Filters share a compact, filled selection and a full-height tap target.
 class FilterChips<T> extends StatelessWidget {
   final List<ChipOption<T>> options;
   final bool Function(T value) isSelected;
@@ -183,32 +189,37 @@ class FilterChips<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 40,
-      child: ListView.separated(
-        controller: controller,
-        scrollDirection: Axis.horizontal,
-        padding: padding,
-        itemCount: options.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 18),
-        itemBuilder: (context, i) {
-          final o = options[i];
-          return _TextTab(
-            label: o.label,
-            selected: isSelected(o.value),
-            onTap: () => onSelected(o.value),
-          );
-        },
+      height: 48,
+      child: RowEdgeFade(
+        child: ListView.separated(
+          controller: controller,
+          scrollDirection: Axis.horizontal,
+          padding: padding,
+          itemCount: options.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 6),
+          itemBuilder: (context, i) {
+            final o = options[i];
+            return _TextTab(
+              filled: true,
+              label: o.label,
+              selected: isSelected(o.value),
+              onTap: () => onSelected(o.value),
+            );
+          },
+        ),
       ),
     );
   }
 }
 
 class _TextTab extends StatelessWidget {
+  final bool filled;
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
   const _TextTab({
+    this.filled = false,
     required this.label,
     required this.selected,
     required this.onTap,
@@ -228,12 +239,24 @@ class _TextTab extends StatelessWidget {
           HapticFeedback.selectionClick();
           onTap();
         },
-        child: Center(
+        child: AnimatedContainer(
+          duration: context.reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 160),
+          alignment: Alignment.center,
+          margin: const EdgeInsets.symmetric(vertical: 6),
+          padding: EdgeInsets.symmetric(horizontal: filled ? 14 : 0),
+          decoration: BoxDecoration(
+            color: filled ? (selected ? t.ink : t.surf) : Colors.transparent,
+            borderRadius: BorderRadius.circular(24),
+          ),
           child: AnimatedDefaultTextStyle(
-            duration: const Duration(milliseconds: 160),
+            duration: context.reduceMotion
+                ? Duration.zero
+                : const Duration(milliseconds: 160),
             style: context.qt.chip.copyWith(
-              fontSize: 14.5,
-              color: selected ? t.ink : t.mute,
+              fontSize: 13.5,
+              color: selected ? (filled ? t.bg : t.ink) : t.mute,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
             ),
             child: Text(label),
@@ -249,20 +272,29 @@ class SuggestionChip extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
-  const SuggestionChip({super.key, required this.label, required this.onTap});
+  /// What tapping does, for screen readers; asking, by default.
+  final String? semanticLabel;
+
+  const SuggestionChip({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.semanticLabel,
+  });
 
   @override
   Widget build(BuildContext context) {
     final t = context.q;
     return Semantics(
       button: true,
-      label: 'Ask about $label',
+      label: semanticLabel ?? 'Ask about $label',
       excludeSemantics: true,
       child: Pressable(
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
+            color: t.surf,
             borderRadius: BorderRadius.circular(999),
             border: Border.all(color: t.line),
           ),
@@ -300,10 +332,12 @@ class InterestChip extends StatelessWidget {
           onTap();
         },
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
+          duration: context.reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 160),
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
           decoration: BoxDecoration(
-            color: selected ? t.ink : Colors.transparent,
+            color: selected ? t.ink : t.surf,
             borderRadius: BorderRadius.circular(999),
             border: Border.all(color: selected ? t.ink : t.line),
           ),
@@ -320,15 +354,109 @@ class InterestChip extends StatelessWidget {
   }
 }
 
-/// Equal-width text tabs with a thin ink underline that slides to the
-/// selected one ("Quotes 24 · Scenes 11 · Facts 9", "Light / Dark / System").
-///
+/// The selected surface of a [SegmentedPill].
+/// First: the edge facing the new option. Drives it: the tap. Ends: the
+/// trailing edge catches up, so the pill stretches and then contracts.
+class _GlidingPill extends StatefulWidget {
+  final int index;
+  final double slot;
+  final Duration duration;
+  final Color color;
+
+  const _GlidingPill({
+    required this.index,
+    required this.slot,
+    required this.duration,
+    required this.color,
+  });
+
+  @override
+  State<_GlidingPill> createState() => _GlidingPillState();
+}
+
+class _GlidingPillState extends State<_GlidingPill>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, value: 1);
+
+  // Both edges, in slots.
+  late double _fromLeft = widget.index.toDouble();
+  late double _fromRight = widget.index + 1.0;
+
+  static const _lead = Interval(0, .7, curve: Curves.easeOutCubic);
+  static const _trail = Interval(.22, 1, curve: Curves.easeInOutCubic);
+
+  (double, double) get _edges {
+    final left = widget.index.toDouble(), right = left + 1;
+    final forward = left >= _fromLeft;
+    final l = (forward ? _trail : _lead).transform(_c.value);
+    final r = (forward ? _lead : _trail).transform(_c.value);
+    return (
+      _fromLeft + (left - _fromLeft) * l,
+      _fromRight + (right - _fromRight) * r,
+    );
+  }
+
+  @override
+  void didUpdateWidget(_GlidingPill old) {
+    super.didUpdateWidget(old);
+    if (old.index == widget.index) return;
+    // From wherever the pill is now, so a quick second tap never jumps.
+    final to = widget.index.toDouble();
+    final t = _c.value;
+    final forward = old.index >= _fromLeft;
+    final l = (forward ? _trail : _lead).transform(t);
+    final r = (forward ? _lead : _trail).transform(t);
+    _fromLeft += (old.index - _fromLeft) * l;
+    _fromRight += (old.index + 1 - _fromRight) * r;
+    if (widget.duration == Duration.zero) {
+      _fromLeft = to;
+      _fromRight = to + 1;
+      _c.value = 1;
+    } else {
+      _c.duration = widget.duration;
+      _c.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _c,
+    builder: (_, _) {
+      final (left, right) = _edges;
+      return Stack(
+        children: [
+          Positioned(
+            left: left * widget.slot + 4,
+            width: (right - left) * widget.slot - 8,
+            top: 4,
+            bottom: 4,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: widget.color,
+                borderRadius: BorderRadius.circular(20),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+/// A moving selection surface shared by filters and settings.
 /// [labelStyle] lets an option render in its own font (reading font).
 class SegmentedPill<T> extends StatelessWidget {
   final List<ChipOption<T>> options;
   final T value;
   final ValueChanged<T> onChanged;
   final TextStyle Function(T value, TextStyle base)? labelStyle;
+  final bool allowReselect;
 
   const SegmentedPill({
     super.key,
@@ -336,6 +464,7 @@ class SegmentedPill<T> extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.labelStyle,
+    this.allowReselect = false,
   });
 
   @override
@@ -349,23 +478,26 @@ class SegmentedPill<T> extends StatelessWidget {
       builder: (context, constraints) {
         final w = constraints.maxWidth / options.length;
         return SizedBox(
-          height: 44,
+          height: 48,
           child: Stack(
             children: [
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: Container(height: 1, color: t.line),
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: t.surf,
+                    border: Border.all(color: t.line),
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                ),
               ),
-              AnimatedPositioned(
-                duration: duration,
-                curve: Curves.easeOutCubic,
-                left: w * index + w * 0.2,
-                width: w * 0.6,
-                bottom: 0,
-                height: 2,
-                child: ColoredBox(color: t.ink),
+              // The leading edge advances first, then the trailing edge catches up.
+              Positioned.fill(
+                child: _GlidingPill(
+                  index: index,
+                  slot: w,
+                  duration: duration,
+                  color: t.accSoft,
+                ),
               ),
               Row(
                 children: [
@@ -379,7 +511,7 @@ class SegmentedPill<T> extends StatelessWidget {
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: () {
-                            if (o.value == value) return;
+                            if (!allowReselect && o.value == value) return;
                             HapticFeedback.selectionClick();
                             onChanged(o.value);
                           },
@@ -390,8 +522,8 @@ class SegmentedPill<T> extends StatelessWidget {
                                 final base = context.qt.chip.copyWith(
                                   fontSize: 14.5,
                                   fontWeight: o.value == value
-                                      ? FontWeight.w600
-                                      : FontWeight.w400,
+                                      ? FontWeight.w800
+                                      : FontWeight.w500,
                                   color: o.value == value ? t.ink : t.mute,
                                 );
                                 return labelStyle?.call(o.value, base) ?? base;
@@ -470,7 +602,9 @@ class SegmentedProgress extends StatelessWidget {
             if (i > 0) const SizedBox(width: 4),
             Expanded(
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
+                duration: context.reduceMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 250),
                 height: 3,
                 decoration: BoxDecoration(
                   color: i < done ? t.ink : t.line,
@@ -505,7 +639,9 @@ class QProgressBar extends StatelessWidget {
             FractionallySizedBox(
               widthFactor: value.clamp(0, 1),
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
+                duration: context.reduceMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 300),
                 decoration: BoxDecoration(
                   color: t.ink,
                   borderRadius: BorderRadius.circular(height / 2),

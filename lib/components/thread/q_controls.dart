@@ -3,11 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../theme/app_theme.dart';
+import 'q_layout.dart' show fadeSwap;
 
-/// Platform share glyph: iOS share-sheet arrow vs Android share nodes.
-IconData get kShareIcon => defaultTargetPlatform == TargetPlatform.iOS
-    ? Icons.ios_share_rounded
-    : Icons.share_rounded;
+/// The share glyph, as in the approved design on both platforms.
+const IconData kShareIcon = Icons.ios_share_rounded;
 
 /// Grows the tap area to at least 44×44 (48 on Android) without changing
 /// how the child looks, per the hit-target rule.
@@ -33,8 +32,7 @@ class HitTarget extends StatelessWidget {
     return Semantics(
       button: button && onTap != null,
       label: semanticLabel,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: Pressable(
         onTap: onTap,
         onLongPress: onLongPress,
         child: ConstrainedBox(
@@ -84,8 +82,11 @@ class _PressableState extends State<Pressable> {
       onTapCancel: enabled ? () => _set(false) : null,
       child: AnimatedScale(
         scale: _pressed && !context.reduceMotion ? widget.pressedScale : 1,
-        duration: const Duration(milliseconds: 120),
-        curve: Curves.easeOut,
+        // Finger leads, then the surface springs back on release.
+        duration: context.reduceMotion
+            ? Duration.zero
+            : Duration(milliseconds: _pressed ? 85 : 210),
+        curve: _pressed ? Curves.easeOut : Curves.easeOutBack,
         child: widget.child,
       ),
     );
@@ -139,7 +140,7 @@ class CircleIconButton extends StatelessWidget {
   }
 }
 
-/// Filled ink pill, 52 tall, paper text. [expand] makes it full width.
+/// Filled accent pill with contrasting text. [expand] makes it full width.
 class PrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
@@ -162,18 +163,18 @@ class PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.q;
     final enabled = onPressed != null && !loading;
-    final label = context.qt.button.copyWith(color: t.bg);
+    final label = context.qt.button.copyWith(color: t.onAcc);
     final content = loading
         ? SizedBox(
             width: 20,
             height: 20,
-            child: CircularProgressIndicator(strokeWidth: 2.2, color: t.bg),
+            child: CircularProgressIndicator(strokeWidth: 2.2, color: t.onAcc),
           )
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 18, color: t.bg),
+                Icon(icon, size: 18, color: t.onAcc),
                 const SizedBox(width: 8),
               ],
               Flexible(
@@ -194,7 +195,9 @@ class PrimaryButton extends StatelessWidget {
       child: Pressable(
         onTap: enabled ? onPressed : null,
         child: AnimatedOpacity(
-          duration: const Duration(milliseconds: 150),
+          duration: context.reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 150),
           opacity: enabled || loading ? 1 : 0.45,
           child: Container(
             height: height,
@@ -202,10 +205,17 @@ class PrimaryButton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 24),
             alignment: Alignment.center,
             decoration: ShapeDecoration(
-              color: t.ink,
+              color: t.acc,
               shape: const StadiumBorder(),
             ),
-            child: content,
+            // Loading takes the label's place inside the same button.
+            child: AnimatedSwitcher(
+              duration: context.reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 175),
+              transitionBuilder: fadeSwap,
+              child: content,
+            ),
           ),
         ),
       ),
@@ -359,18 +369,26 @@ class QToggle extends StatelessWidget {
             height: h,
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
-              color: value ? t.ink : t.line,
+              color: value ? t.acc : t.line,
               borderRadius: BorderRadius.circular(h),
             ),
-            child: AnimatedAlign(
+            // The knob stretches in transit, then lands round at either end.
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: value ? 1.0 : 0.0),
               duration: duration,
               curve: Curves.easeOutCubic,
-              alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+              builder: (_, x, child) => Align(
+                alignment: Alignment(2 * x - 1, 0),
+                child: Transform.scale(
+                  scaleX: 1 + 0.8 * x * (1 - x),
+                  child: child,
+                ),
+              ),
               child: Container(
                 width: knob,
                 height: knob,
                 decoration: BoxDecoration(
-                  color: value ? t.bg : t.surf,
+                  color: value ? t.onAcc : t.surf,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -392,7 +410,9 @@ class QRadio extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.q;
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
+      duration: context.reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 150),
       width: 20,
       height: 20,
       decoration: BoxDecoration(
