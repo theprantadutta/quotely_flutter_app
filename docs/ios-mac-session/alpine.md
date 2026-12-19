@@ -8,7 +8,7 @@ Treat every iOS item below as unverified until you have seen it on a device.
 
 ## Get the code
 
-Everything is on `master` (4.0.0+34). No patch or ZIP is needed.
+Everything is on `master` (4.0.1+35). No patch or ZIP is needed.
 
 ```sh
 git switch master && git pull

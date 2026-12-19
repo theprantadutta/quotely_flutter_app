@@ -72,6 +72,7 @@ class AppearanceSettings {
   static Future<AppearanceSettings> load(SharedPreferences prefs) async {
     await _migrateLegacy(prefs);
     await _migrateSpotlightFont(prefs);
+    await _migrateAlpineBackdrop(prefs);
     T pick<T extends Enum>(List<T> values, String key, T fallback) {
       final name = prefs.getString(key);
       return values.firstWhere((v) => v.name == name, orElse: () => fallback);
@@ -164,6 +165,19 @@ class AppearanceSettings {
       await prefs.remove(kAppearanceReadingFontKey);
     }
     await prefs.setBool(kSpotlightFontMigratedKey, true);
+  }
+
+  /// Poster and Glow were picked before the landscapes existed, so a saved
+  /// one would hide the redesign. Move both to Alpine once; Plain stays, and
+  /// anything picked after this sticks.
+  static Future<void> _migrateAlpineBackdrop(SharedPreferences prefs) async {
+    if (prefs.getBool(kAlpineBackdropMigratedKey) ?? false) return;
+    final saved = prefs.getString(kAppearanceBackdropKey);
+    if (saved == BackdropStyle.poster.name ||
+        saved == BackdropStyle.glow.name) {
+      await prefs.setString(kAppearanceBackdropKey, BackdropStyle.alpine.name);
+    }
+    await prefs.setBool(kAlpineBackdropMigratedKey, true);
   }
 
   /// Maps a FlexScheme name onto the closest of the five hues. Anything

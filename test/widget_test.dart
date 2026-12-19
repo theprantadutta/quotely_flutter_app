@@ -42,6 +42,24 @@ void main() {
     expect(s.backdrop, BackdropStyle.alpine);
   });
 
+  for (final (old, now) in const [
+    (BackdropStyle.poster, BackdropStyle.alpine),
+    (BackdropStyle.glow, BackdropStyle.alpine),
+    (BackdropStyle.plain, BackdropStyle.plain),
+  ]) {
+    test('a saved ${old.name} background updates to ${now.name} once', () async {
+      SharedPreferences.setMockInitialValues({
+        'appearance-backdrop': old.name,
+      });
+      final prefs = await SharedPreferences.getInstance();
+      expect((await AppearanceSettings.load(prefs)).backdrop, now);
+
+      // Picked again after the update: it stays.
+      await prefs.setString('appearance-backdrop', old.name);
+      expect((await AppearanceSettings.load(prefs)).backdrop, old);
+    });
+  }
+
   for (final b in Brightness.values) {
     for (final size in const [
       Size(360, 780),

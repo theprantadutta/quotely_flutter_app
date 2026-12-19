@@ -1,6 +1,6 @@
 # iOS work for the next Mac session
 
-## Next Mac session: ship iOS 4.0.0 (34)
+## Next Mac session: ship iOS 4.0.1 (35)
 
 Written on Windows, 19 December 2026. Android 4.0.0 (34) is the Reading Room
 redesign and everything is on `master`. iOS still has the previous design. In
@@ -13,8 +13,8 @@ this order:
 3. Check the widgets against [widget.md](ios-mac-session/widget.md).
 4. Take the iPhone and iPad screenshots and build the store images:
    [screenshots.md](ios-mac-session/screenshots.md). Light mode only.
-5. Build the IPA for 4.0.0 (34). Use a higher build number if 34 is taken.
-6. In App Store Connect create version 4.0.0: new screenshots, What's New,
+5. Build the IPA for 4.0.1 (35). Use a higher build number if 35 is taken.
+6. In App Store Connect create version 4.0.1: new screenshots, What's New,
    description and keywords. The Play texts are in
    `store_listings/play-listing.md`; shorten them to Apple's limits. Submit
    only when the owner says so.

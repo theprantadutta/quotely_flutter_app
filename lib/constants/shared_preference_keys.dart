@@ -85,6 +85,7 @@ const kAppearanceBackdropKey = 'appearance-backdrop';
 const kLastBackdropPosterKey = 'backdrop-last-poster-url';
 const kAppearanceMigratedKey = 'appearance-migrated-v1';
 const kSpotlightFontMigratedKey = 'appearance-spotlight-font-v1';
+const kAlpineBackdropMigratedKey = 'appearance-alpine-backdrop-v1';
 
 /// Interests → SCREEN picks (movie, tv, anime, game, cartoon). Kept apart from
 /// [kInterestsKey] because those strings filter quote tags and fact
