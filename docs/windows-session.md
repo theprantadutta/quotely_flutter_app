@@ -25,13 +25,16 @@ quote and fact was checked again before anything changed.
 - 10 more people deleted on the owner's decision, with 86 quotes: Mao Zedong, Vladimir
   Lenin, Ruhollah Khomeini, Robert Mugabe, Al Capone, Marquis de Sade, Roman Polanski,
   Cecil Rhodes, William Shockley, Sung Jae-gi.
+- 8 more deleted on the owner's decision, with 63 quotes and, as the owner asked, no
+  backup: Ali Khamenei, Ebrahim Raisi, Suharto, Islam Karimov, Philippe Pétain, Erich
+  Honecker, Vyacheslav Molotov, António de Oliveira Salazar.
 - All 75 invented authors (Captain Thaddeus Brinehart, Dr. Elara Voss...) deleted with
   486 quotes, plus 63 old daily-pick rows that pointed at deleted quotes. The two
   monthly jobs that made them up are removed from the code. Never add them back.
-- The audit hid 1,107 quotes and 6 facts instead of deleting them; 1,065 of those
-  quotes remain after the deletions above. 11,540 quotes and 1,484 facts stay visible.
+- The audit hid 1,107 quotes and 6 facts instead of deleting them; 1,025 of those
+  quotes remain after the deletions above. 11,517 quotes and 1,484 facts stay visible.
 - Seven author names, taglines or bios corrected; author and tag counts redone.
-- The CSV backups are only on the Mac, in `Quotely/backups/` next to the two repos.
+- The CSV backups (all but the 8 above) are only on the Mac, in `Quotely/backups/` next to the two repos.
 
 **To do next**
 
@@ -43,16 +46,15 @@ quote and fact was checked again before anything changed.
 
 **Waiting for the owner's decision**
 
-- Political leaders still in the app, their worst lines hidden: Suharto,
-  Khamenei, Raisi, Molotov, Karimov, Pétain, Honecker, Mohammad Reza Pahlavi, Marcos,
-  Salazar, Putin, Lukashenka, Maduro, Netanyahu, Modi and others. Also Sheikh Hasina and Sheikh Mujibur Rahman, whose flagged lines
+- Political leaders still in the app, their worst lines hidden: Mohammad
+  Reza Pahlavi, Marcos, Putin, Lukashenka, Maduro, Netanyahu, Modi and others. Also Sheikh Hasina and Sheikh Mujibur Rahman, whose flagged lines
   were left visible on purpose.
 - 21 scene lines a careful reader might object to, and 15 in untranslated French or
   Japanese. Scene lines have no "hidden" state, so these were not touched.
 
 **Known gaps**
 
-- 19 authors have no visible quotes left, mostly because every line was untranslated
+- 18 authors have no visible quotes left, mostly because every line was untranslated
   (Virgil, Ovid, Molière, La Rochefoucauld, Camões, Sor Juana, Lucretius...). They
   deserve English translations.
 - Duplicate authors to merge: Lao Tzu and Laozi, the two T. S. Eliots, the two
