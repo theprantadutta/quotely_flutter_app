@@ -31,7 +31,7 @@ quote and fact was checked again before anything changed.
 
 | # | Step | Who |
 | --- | --- | --- |
-| 1 | Deploy the backend. Until then the blocked list, the import filter, the "unsuitable" check and the People list fix are not running, and the daily 04:45 UTC import is unfiltered. No migration. | Owner |
+| 1 | Deploy the backend. Until then the blocked list, the import filter, the "unsuitable" check and the People list fix are not running, the daily 04:45 UTC import is unfiltered, and phones that already downloaded a deleted quote keep it. No migration. | Owner |
 | 2 | After the deploy, read whatever the import added between 19 December and the deploy. | Windows or Mac |
 | 3 | Ship the app change in `lib/services/retractions.dart` (a saved quote we removed now says so) with the next release. Older versions say "couldn't confirm ... said this". | Windows or Mac |
 
