@@ -7,10 +7,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/shared_preference_keys.dart';
 import '../constants/urls.dart';
 import '../dtos/ai_fact_response_dto.dart';
-import '../dtos/author_response_dto.dart';
 import '../dtos/quote_response_dto.dart';
 import '../dtos/tag_response_dto.dart';
-import 'drift_author_service.dart';
+import 'author_service.dart';
 import 'drift_fact_service.dart';
 import 'drift_quote_service.dart';
 import 'drift_tag_service.dart';
@@ -93,7 +92,7 @@ class LibrarySync {
   static Future<int> downloadPack(OfflinePack pack) async {
     final count = switch (pack) {
       OfflinePack.quotes => await _downloadQuotes(),
-      OfflinePack.authors => await _downloadAuthors(),
+      OfflinePack.authors => await AuthorService.syncAll(),
       OfflinePack.facts => await _downloadFacts(),
       OfflinePack.scenes => await SceneRepository.instance.downloadAll(),
     };
@@ -169,18 +168,6 @@ class LibrarySync {
       await DriftTagService.saveTagsToDatabase(tags);
     }
     return quotes.length;
-  }
-
-  static Future<int> _downloadAuthors() async {
-    final response = await HttpService.get(
-      '$kApiUrl/$kGetAllAuthors?getAllRows=true',
-    );
-    if (response.statusCode != 200) throw Exception('Failed to fetch authors');
-    final authors = AuthorResponseDto.fromJson(
-      json.decode(response.data),
-    ).authors;
-    await DriftAuthorService.saveAuthorsToDatabase(authors);
-    return authors.length;
   }
 
   static Future<int> _downloadFacts() async {

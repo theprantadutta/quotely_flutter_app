@@ -40,6 +40,14 @@ class DriftAuthorService {
     });
   }
 
+  /// After a complete download: drops authors the backend no longer has.
+  static Future<int> pruneMissing(Set<String> keepIds) async {
+    final db = getIt.get<AppDatabase>();
+    return (db.delete(
+      db.authors,
+    )..where((a) => a.id.isNotIn(keepIds.toList()))).go();
+  }
+
   /// Gets a paginated list of all authors from the local database, with optional search.
   static Future<List<Author>> getLocalAuthorsWithPagination({
     required int pageNumber,

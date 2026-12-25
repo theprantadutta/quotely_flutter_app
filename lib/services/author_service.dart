@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:quotely_flutter_app/dtos/author_dto.dart';
 import 'package:quotely_flutter_app/dtos/author_response_dto.dart';
 import 'package:quotely_flutter_app/dtos/pagination_dto.dart';
@@ -12,6 +13,45 @@ import 'local_first.dart';
 
 /// Authors, local first (see [LocalFirst]).
 class AuthorService {
+  static const _syncPageSize = 500;
+
+  /// Fewer authors than this is suspect and never used to delete local rows.
+  static const _pruneMinimum = 100;
+
+  /// One page of the full list, in an order that holds across pages.
+  @visibleForTesting
+  static Future<AuthorResponseDto> Function(int page)
+  fetchSyncPage = (page) async {
+    final response = await HttpService.get(
+      '$kApiUrl/$kGetAllAuthors?pageNumber=$page&pageSize=$_syncPageSize&seed=1',
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to fetch authors');
+    }
+    return AuthorResponseDto.fromJson(json.decode(response.data));
+  };
+
+  /// Downloads every author and drops local ones the backend removed.
+  /// Paged, because `getAllRows` stops at 500. Returns how many there are.
+  static Future<int> syncAll() async {
+    final byId = <String, AuthorDto>{};
+    var total = 0;
+    for (var page = 1; page <= 100; page++) {
+      final dto = await fetchSyncPage(page);
+      total = dto.pagination.totalItemCount;
+      for (final a in dto.authors) {
+        byId[a.id] = a;
+      }
+      if (dto.authors.isEmpty || byId.length >= total) break;
+    }
+    await DriftAuthorService.saveAuthorsToDatabase(byId.values.toList());
+    // Only a complete list may delete.
+    if (byId.length == total && total >= _pruneMinimum) {
+      await DriftAuthorService.pruneMissing(byId.keys.toSet());
+    }
+    return byId.length;
+  }
+
   /// A page of authors (optionally matching [search]).
   Future<AuthorResponseDto> getAllAuthors({
     required String search,
