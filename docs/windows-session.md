@@ -42,7 +42,7 @@ quote and fact was checked again before anything changed.
 | --- | --- | --- |
 | 1 | **Done**, checked 25 December: the live retractions list all 757 deleted quotes. Before the deploy: Until then the blocked list, the import filter, the "unsuitable" check and the People list fix are not running, the daily 04:45 UTC import is unfiltered, and phones that already downloaded a deleted quote keep it. **Deploy before 1 January 03:30 UTC**, when the old code would invent new authors again. No migration. | Owner |
 | 2 | **Done** 25 December: read all 102 people and about 730 quotes added since; 46 quotes and 1 fact hidden (backend README, "Content audit"). Qasem Soleimani is hidden and blocked, not deleted. | Windows or Mac |
-| 3 | Ship the app change in `lib/services/retractions.dart` (a saved quote we removed now says so) with the next release. Older versions say "couldn't confirm ... said this". | Windows or Mac |
+| 3 | Ship 4.0.2 (36): the `lib/services/retractions.dart` change (a saved quote we removed now says so) and the paged author sync that drops deleted people from phones. iOS is built, see `ios-mac-session.md`; **Android still needs a 4.0.2 release.** Older versions say "couldn't confirm ... said this". | Windows or Mac |
 
 **Waiting for the owner's decision**
 

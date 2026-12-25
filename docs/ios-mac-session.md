@@ -1,5 +1,21 @@
 # iOS work for the next Mac session
 
+## iOS 4.0.2 (36): built on the Mac, 25 December 2026
+
+- **App Store.** 4.0.1 has been live since 20 December. Version 4.0.2 exists in
+  App Store Connect with its What's New text; previews, screenshots and header
+  carried over. **Still to do: upload `build/ios/ipa/Quotely.ipa` with
+  Transporter, attach build 36, submit with automatic release.**
+- **Changes.** A saved item we removed says so. Authors are now synced in pages
+  (`AuthorService.syncAll`): `getAllRows` stops at 500 of 1,333, so offline
+  People and portraits were incomplete, and authors deleted on the server
+  (Mugabe, Assad) stayed on phones that already had them. A complete list now
+  drops them.
+- **Checked.** 540 tests; all five tabs, the removed note and the author
+  clean-up in the iPhone 17 Pro Max simulator against the live backend. IPA: app
+  and widget both 4.0.2 (36), App Group on both, signatures valid. Not checked:
+  a real device or an iPad.
+
 ## iOS 4.0.1 (35), the Reading Room: built on the Mac, 19 December 2026
 
 - **App Store.** Submitted for review 19 December 2026, released automatically on approval.
