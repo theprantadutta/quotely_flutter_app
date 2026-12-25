@@ -2,10 +2,9 @@
 
 ## iOS 4.0.2 (36): built on the Mac, 25 December 2026
 
-- **App Store.** 4.0.1 has been live since 20 December. Version 4.0.2 exists in
-  App Store Connect with its What's New text; previews, screenshots and header
-  carried over. **Still to do: upload `build/ios/ipa/Quotely.ipa` with
-  Transporter, attach build 36, submit with automatic release.**
+- **App Store.** 4.0.1 has been live since 20 December. 4.0.2 (36) was
+  submitted for review on 25 December, released automatically on approval.
+  Previews, screenshots and header carried over from 4.0.1.
 - **Changes.** A saved item we removed says so. Authors are now synced in pages
   (`AuthorService.syncAll`): `getAllRows` stops at 500 of 1,333, so offline
   People and portraits were incomplete, and authors deleted on the server
